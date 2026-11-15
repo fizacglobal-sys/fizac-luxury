@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -20,6 +20,8 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
   const [activePillar, setActivePillar] = useState<string>("new-arrival");
   const [mobileSubView, setMobileSubView] = useState<string | null>(null);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
+  const desktopPanelRef = useRef<HTMLDivElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
 
   const params = useParams();
   const currentLocale = typeof params?.locale === "string" ? params.locale.toLowerCase() : "ng";
@@ -36,11 +38,17 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
     };
   }, [isOpen]);
 
+  // Reset scroll to top whenever switching pillars so the campaign card is always visible
+  useEffect(() => {
+    if (desktopPanelRef.current) desktopPanelRef.current.scrollTop = 0;
+    if (mobilePanelRef.current) mobilePanelRef.current.scrollTop = 0;
+  }, [activePillar, mobileSubView]);
+
   if (!isOpen) return null;
 
   const currentPillarData = NAVIGATION_TREE[activePillar] || { title: "", sections: [] };
 
-  // 🎨 Reusable Editorial Campaign Spotlight Card (Desktop & Mobile)
+  // 🎨 Hardened Editorial Campaign Spotlight Card (Never squishes or collapses)
   const renderCampaignCard = (campaign: FeaturedCampaign, pillarKey: string) => {
     const hasBrokenImg = imgError[pillarKey];
 
@@ -48,9 +56,9 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
       <Link
         href={`/${currentLocale}${campaign.href}`}
         onClick={onClose}
-        className="group relative block w-full overflow-hidden bg-neutral-950 border border-neutral-200 mb-10"
+        className="group relative block w-full shrink-0 overflow-hidden bg-neutral-950 border border-neutral-200 mb-10"
       >
-        <div className="relative h-48 md:h-56 w-full overflow-hidden">
+        <div className="relative h-52 md:h-56 min-h-[208px] md:min-h-[224px] w-full overflow-hidden">
           {!hasBrokenImg ? (
             <img
               src={campaign.imageUrl}
@@ -59,11 +67,15 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
               className="h-full w-full object-cover opacity-80 transition-transform duration-700 ease-out group-hover:scale-105"
             />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-neutral-900 via-neutral-800 to-stone-900" />
+            <div className="h-full w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-stone-800 flex items-start justify-end p-6">
+              <span className="text-[10px] tracking-[0.45em] text-white/20 uppercase font-light select-none">
+                FIZAC
+              </span>
+            </div>
           )}
 
           {/* Editorial Dark Gradient Scrim */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
           {/* Campaign Typography Overlay */}
           <div className="absolute inset-0 p-6 md:p-7 flex flex-col justify-end text-white">
@@ -95,10 +107,10 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
       <div className="absolute inset-0 bg-black/30 backdrop-blur-xs" onClick={onClose} />
 
       {/* Main Slide-out Panel Frame Box */}
-      <div className="relative w-full max-w-[960px] bg-white h-screen shadow-2xl flex flex-col md:flex-row transition-transform duration-300 text-black overflow-hidden ml-auto">
+      <div className="relative w-full max-w-[960px] bg-white h-dvh shadow-2xl flex flex-col md:flex-row transition-transform duration-300 text-black overflow-hidden ml-auto">
         
-        {/* ================= DESKTOP VIEW (Two-Column Split Drawer) ================= */}
-        <div className="hidden md:flex w-[320px] bg-neutral-50 border-r border-neutral-200 p-8 pt-24 flex-col justify-between overflow-y-auto">
+        {/* ================= DESKTOP & TABLET VIEW (Two-Column Split Drawer) ================= */}
+        <div className="hidden md:flex w-[300px] lg:w-[320px] shrink-0 bg-neutral-50 border-r border-neutral-200 p-8 pt-24 flex-col justify-between overflow-y-auto">
           <div className="flex flex-col space-y-7">
             {TABS_LIST.map((tab) => {
               const isSelected = activePillar === tab.id;
@@ -166,8 +178,12 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
           </div>
         </div>
 
-        {/* RIGHT COMPARTMENT PANEL (Desktop): Editorial Campaign + Grid */}
-        <div id="right-compartment-view" className="hidden md:flex md:flex-1 flex-col p-14 pt-24 overflow-y-auto bg-white relative">
+        {/* RIGHT COMPARTMENT PANEL (Desktop & Tablet): Editorial Campaign + Grid */}
+        <div
+          id="right-compartment-view"
+          ref={desktopPanelRef}
+          className="hidden md:flex md:flex-1 flex-col p-10 lg:p-14 pt-24 overflow-y-auto bg-white relative"
+        >
           <button
             onClick={onClose}
             aria-label="Close Menu"
@@ -178,7 +194,7 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
             </svg>
           </button>
 
-          <h2 className="text-[11px] tracking-[0.3em] font-medium text-neutral-400 mb-6 uppercase border-b border-neutral-100 pb-3 w-full">
+          <h2 className="text-[11px] tracking-[0.3em] font-medium text-neutral-400 mb-6 uppercase border-b border-neutral-100 pb-3 w-full shrink-0">
             {currentPillarData.title}
           </h2>
 
@@ -186,7 +202,7 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
           {currentPillarData.featuredCampaign &&
             renderCampaignCard(currentPillarData.featuredCampaign, activePillar)}
 
-          <div className="grid grid-cols-2 gap-x-12 gap-y-12 w-full">
+          <div className="grid grid-cols-2 gap-x-10 lg:gap-x-12 gap-y-12 w-full pb-12">
             {currentPillarData.sections.map((subCat) => (
               <div key={subCat.slug} className="flex flex-col space-y-5">
                 <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
@@ -221,7 +237,7 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
         </div>
 
         {/* ================= MOBILE VIEW (Luxury Single-Screen Drill-Down) ================= */}
-        <div className="flex md:hidden flex-col w-full h-full bg-white relative pt-20">
+        <div className="flex md:hidden flex-col w-full h-full bg-white relative pt-16">
           <div className="absolute top-0 left-0 right-0 h-16 px-6 border-b border-neutral-100 flex items-center justify-between bg-white z-10">
             {mobileSubView ? (
               <button
@@ -240,9 +256,9 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-6 py-6">
+          <div ref={mobilePanelRef} className="flex-1 overflow-y-auto px-6 py-6">
             {!mobileSubView ? (
-              <div className="flex flex-col space-y-6">
+              <div className="flex flex-col space-y-6 pb-8">
                 <div className="space-y-5 pb-6 border-b border-neutral-100">
                   {TABS_LIST.map((tab) => (
                     <button

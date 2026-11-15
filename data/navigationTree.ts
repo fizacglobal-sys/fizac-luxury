@@ -368,6 +368,14 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
   },
   "bags-dept": {
     title: "BAGS SELECTION",
+    featuredCampaign: {
+      eyebrow: "LEATHER GOODS & TRUNKS",
+      title: "THE FIZAC SIGNATURE DUFFLE",
+      subtitle: "Hand-crafted grained calfskin engineered for the modern nomad.",
+      imageUrl: "/images/campaigns/bags-hero.jpg",
+      ctaLabel: "DISCOVER BAGS",
+      href: "/shop/bags-pillar-all"
+    },
     sections: [
       {
         subCategoryName: "COLLECTIONS",
@@ -391,6 +399,14 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
   },
   "children-dept": {
     title: "CHILDREN SELECTION",
+    featuredCampaign: {
+      eyebrow: "JUNIOR COUTURE",
+      title: "FIZAC CHILDHOOD ELEGANCE",
+      subtitle: "Gentle fabrics and refined tailoring for the youngest members of the house.",
+      imageUrl: "/images/campaigns/children-hero.jpg",
+      ctaLabel: "DISCOVER CHILDREN",
+      href: "/shop/child-group-baby"
+    },
     sections: [
       {
         subCategoryName: "BABY",
@@ -447,6 +463,14 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
   },
   "travel-dept": {
     title: "TRAVEL SELECTION",
+    featuredCampaign: {
+      eyebrow: "THE ART OF JOURNEYING",
+      title: "FIZAC MOBILITY & CARRY-ON",
+      subtitle: "Hard-case luggage and specialized travel accessories for global movement.",
+      imageUrl: "/images/campaigns/travel-hero.jpg",
+      ctaLabel: "EXPLORE TRAVEL",
+      href: "/shop/travel-group-women"
+    },
     sections: [
       {
         subCategoryName: "TRAVEL FOR WOMEN",
@@ -472,6 +496,14 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
   },
   "jewelry-watches-dept": {
     title: "JEWELRY & WATCHES",
+    featuredCampaign: {
+      eyebrow: "HIGH JEWELRY & HOROLOGY",
+      title: "PRECIOUS METALS & TIMEPIECES",
+      subtitle: "Hand-set gold, certified gemstones, and mechanical watchmaking.",
+      imageUrl: "/images/campaigns/jewelry-hero.jpg",
+      ctaLabel: "DISCOVER JEWELRY",
+      href: "/shop/jw-leaf-view-all"
+    },
     sections: [
       {
         subCategoryName: "JEWELRY CATEGORIES",
@@ -567,6 +599,14 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
   },
   "home-lifestyle-dept": {
     title: "HOME DECOR & LIFESTYLE",
+    featuredCampaign: {
+      eyebrow: "MAISON & LIVING",
+      title: "FIZAC INTERIORS & PET APEX",
+      subtitle: "Architectural home accents, fine tableware, and bespoke luxury pet living.",
+      imageUrl: "/images/campaigns/home-hero.jpg",
+      ctaLabel: "DISCOVER HOME",
+      href: "/shop/hdl-decor-view-all"
+    },
     sections: [
       {
         subCategoryName: "HOME DECOR",
@@ -604,6 +644,14 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
   },
   "services": {
     title: "FIZAC SERVICES",
+    featuredCampaign: {
+      eyebrow: "CLIENT CONCIERGE",
+      title: "BESPOKE APPOINTMENTS & CARE",
+      subtitle: "Private boutique consultations, monogramming, and signature house packaging.",
+      imageUrl: "/images/campaigns/services-hero.jpg",
+      ctaLabel: "EXPLORE SERVICES",
+      href: "/shop/srv-group-all"
+    },
     sections: [
       {
         subCategoryName: "OUR SERVICES",
@@ -621,6 +669,14 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
   },
   "world-of-fizac": {
     title: "WORLD OF FIZAC",
+    featuredCampaign: {
+      eyebrow: "THE ATELIER & HERITAGE",
+      title: "I FEEL. I CREATE. I INVENT.",
+      subtitle: "Inside the craftsmanship, runway presentations, and olfactory science of the House.",
+      imageUrl: "/images/campaigns/world-hero.jpg",
+      ctaLabel: "ENTER THE HOUSE",
+      href: "/shop/wrd-group-house"
+    },
     sections: [
       {
         subCategoryName: "EXPLORE THE HOUSE",
