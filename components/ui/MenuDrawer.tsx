@@ -14,9 +14,25 @@ interface MenuDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenContact?: () => void;
+  currentLocale?: string;
+  activeRegion?: string;
+  activeCurrency?: string;
+  bagCount?: number;
+  userEmail?: string | null;
+  onSignOut?: () => void;
 }
 
-export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawerProps) {
+export default function MenuDrawer({
+  isOpen,
+  onClose,
+  onOpenContact,
+  currentLocale: propLocale,
+  activeRegion = "Nigeria",
+  activeCurrency = "NGN",
+  bagCount = 0,
+  userEmail = null,
+  onSignOut
+}: MenuDrawerProps) {
   const [activePillar, setActivePillar] = useState<string>("new-arrival");
   const [mobileSubView, setMobileSubView] = useState<string | null>(null);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
@@ -24,7 +40,9 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
   const mobilePanelRef = useRef<HTMLDivElement>(null);
 
   const params = useParams();
-  const currentLocale = typeof params?.locale === "string" ? params.locale.toLowerCase() : "ng";
+  const currentLocale =
+    propLocale ||
+    (typeof params?.locale === "string" ? params.locale.toLowerCase() : "ng");
 
   useEffect(() => {
     if (isOpen) {
@@ -46,9 +64,12 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
 
   if (!isOpen) return null;
 
-  const currentPillarData = NAVIGATION_TREE[activePillar] || { title: "", sections: [] };
+  const currentPillarData = NAVIGATION_TREE[activePillar] || {
+    title: "",
+    sections: []
+  };
 
-  // 🎨 Hardened Editorial Campaign Spotlight Card (Never squishes or collapses)
+  // Hardened Editorial Campaign Spotlight Card (Never squishes or collapses)
   const renderCampaignCard = (campaign: FeaturedCampaign, pillarKey: string) => {
     const hasBrokenImg = imgError[pillarKey];
 
@@ -63,7 +84,9 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
             <img
               src={campaign.imageUrl}
               alt={campaign.title}
-              onError={() => setImgError((prev) => ({ ...prev, [pillarKey]: true }))}
+              onError={() =>
+                setImgError((prev) => ({ ...prev, [pillarKey]: true }))
+              }
               className="h-full w-full object-cover opacity-80 transition-transform duration-700 ease-out group-hover:scale-105"
             />
           ) : (
@@ -90,7 +113,9 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
             </p>
             <span className="text-[10px] tracking-[0.25em] uppercase inline-flex items-center gap-2 border-b border-white/60 pb-1 w-fit group-hover:border-white transition-colors">
               <span>{campaign.ctaLabel}</span>
-              <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+              <span className="transition-transform duration-300 group-hover:translate-x-1">
+                &rarr;
+              </span>
             </span>
           </div>
         </div>
@@ -98,30 +123,124 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
     );
   };
 
+  // Gucci-Style Synced Client Account & Utility Block (Desktop + Mobile)
+  const renderClientUtilities = () => (
+    <div className="pt-6 border-t border-neutral-200 flex flex-col space-y-4">
+      <span className="text-[9px] tracking-[0.3em] text-neutral-400 uppercase">
+        {userEmail ? `CLIENT SPACE · ${userEmail}` : "CLIENT SPACE"}
+      </span>
+
+      <Link
+        href={`/${currentLocale}/account`}
+        onClick={onClose}
+        className="text-[11px] tracking-[0.22em] uppercase text-neutral-900 hover:text-neutral-500 transition-colors flex items-center justify-between"
+      >
+        <span>{userEmail ? "MY ACCOUNT" : "SIGN IN / MY ACCOUNT"}</span>
+        <span className="text-neutral-400 text-[10px]">&gt;</span>
+      </Link>
+
+      <Link
+        href={`/${currentLocale}/account/orders`}
+        onClick={onClose}
+        className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+      >
+        <span>MY ORDERS</span>
+        <span className="text-neutral-400 text-[10px]">&gt;</span>
+      </Link>
+
+      <Link
+        href={`/${currentLocale}/wishlist`}
+        onClick={onClose}
+        className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+      >
+        <span>WISHLIST</span>
+        <span className="text-neutral-400 text-[10px]">&gt;</span>
+      </Link>
+
+      <Link
+        href={`/${currentLocale}/bag`}
+        onClick={onClose}
+        className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+      >
+        <span>SHOPPING BAG</span>
+        <span className="text-[10px] font-mono text-neutral-900">
+          ({bagCount})
+        </span>
+      </Link>
+
+      {userEmail && (
+        <button
+          onClick={() => {
+            if (onSignOut) onSignOut();
+            onClose();
+          }}
+          className="text-[11px] tracking-[0.22em] text-left uppercase text-neutral-400 hover:text-black transition-colors pt-1 cursor-pointer"
+        >
+          SIGN OUT
+        </button>
+      )}
+
+      {/* Concierge & Region Footer */}
+      <div className="pt-4 border-t border-neutral-100 flex flex-col space-y-3.5">
+        <button
+          onClick={() => {
+            onClose();
+            if (onOpenContact) onOpenContact();
+          }}
+          className="text-[11px] tracking-[0.22em] text-left uppercase font-medium text-neutral-950 hover:text-neutral-500 transition-colors flex items-center justify-between w-full cursor-pointer"
+        >
+          <span>CLIENT ADVISOR (CALL US)</span>
+          <span className="text-[10px]">&gt;</span>
+        </button>
+
+        <Link
+          href={`/${currentLocale}/shop/srv-group-appointment`}
+          onClick={onClose}
+          className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+        >
+          <span>BOOK AN APPOINTMENT</span>
+          <span className="text-neutral-400 text-[10px]">&gt;</span>
+        </Link>
+
+        <div className="pt-2 flex items-center justify-between text-[10px] tracking-[0.22em] text-neutral-400 uppercase">
+          <span>REGION</span>
+          <span className="text-neutral-800 font-medium">
+            {activeRegion} · {activeCurrency}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div
       style={{ fontFamily: "'Helvetica Neue', Arial, 'Helvetica', sans-serif" }}
       className="fixed inset-0 z-50 flex"
     >
       {/* Background dimmer mask overlay */}
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-xs" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/30 backdrop-blur-xs"
+        onClick={onClose}
+      />
 
       {/* Main Slide-out Panel Frame Box */}
       <div className="relative w-full max-w-[960px] bg-white h-dvh shadow-2xl flex flex-col md:flex-row transition-transform duration-300 text-black overflow-hidden ml-auto">
-        
         {/* ================= DESKTOP & TABLET VIEW (Two-Column Split Drawer) ================= */}
-        <div className="hidden md:flex w-[300px] lg:w-[320px] shrink-0 bg-neutral-50 border-r border-neutral-200 p-8 pt-24 flex-col justify-between overflow-y-auto">
-          <div className="flex flex-col space-y-7">
+        <div className="hidden md:flex w-[300px] lg:w-[320px] shrink-0 bg-neutral-50 border-r border-neutral-200 p-8 pt-24 pb-12 flex-col justify-between overflow-y-auto">
+          <div className="flex flex-col space-y-6">
             {TABS_LIST.map((tab) => {
               const isSelected = activePillar === tab.id;
-              const hasSubMenus = (NAVIGATION_TREE[tab.id]?.sections?.length ?? 0) > 0;
+              const hasSubMenus =
+                (NAVIGATION_TREE[tab.id]?.sections?.length ?? 0) > 0;
 
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActivePillar(tab.id)}
                   className={`text-[12px] tracking-[0.2em] text-left uppercase flex justify-between items-center w-full transition-all duration-200 hover:text-black group cursor-pointer ${
-                    isSelected ? "text-black font-medium translate-x-1" : "text-neutral-500 font-normal"
+                    isSelected
+                      ? "text-black font-medium translate-x-1"
+                      : "text-neutral-500 font-normal"
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -139,7 +258,7 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
             })}
           </div>
 
-          <div className="mt-14 pt-8 border-t border-neutral-200 flex flex-col space-y-6">
+          <div className="mt-12 pt-8 border-t border-neutral-200 flex flex-col space-y-5">
             {SECONDARY_LINKS_LIST.map((link) => {
               const isSelected = activePillar === link.id;
 
@@ -156,14 +275,17 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
                 );
               }
 
-              const hasSubMenus = (NAVIGATION_TREE[link.id]?.sections?.length ?? 0) > 0;
+              const hasSubMenus =
+                (NAVIGATION_TREE[link.id]?.sections?.length ?? 0) > 0;
 
               return (
                 <button
                   key={link.id}
                   onClick={() => setActivePillar(link.id)}
                   className={`text-[11px] tracking-[0.25em] text-left uppercase flex justify-between items-center w-full transition-all duration-200 hover:text-black group cursor-pointer ${
-                    isSelected ? "text-black font-medium" : "text-neutral-500 font-normal"
+                    isSelected
+                      ? "text-black font-medium"
+                      : "text-neutral-500 font-normal"
                   }`}
                 >
                   <span>{link.label}</span>
@@ -175,6 +297,9 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
                 </button>
               );
             })}
+
+            {/* Synced Account, Orders, Wishlist & Concierge Block */}
+            {renderClientUtilities()}
           </div>
         </div>
 
@@ -189,8 +314,17 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
             aria-label="Close Menu"
             className="absolute top-8 right-8 text-neutral-400 hover:text-black transition-colors p-1 cursor-pointer"
           >
-            <svg className="w-6 h-6 stroke-[1.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-6 h-6 stroke-[1.5]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
 
@@ -200,7 +334,10 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
 
           {/* Editorial Campaign Spotlight Card */}
           {currentPillarData.featuredCampaign &&
-            renderCampaignCard(currentPillarData.featuredCampaign, activePillar)}
+            renderCampaignCard(
+              currentPillarData.featuredCampaign,
+              activePillar
+            )}
 
           <div className="grid grid-cols-2 gap-x-10 lg:gap-x-12 gap-y-12 w-full pb-12">
             {currentPillarData.sections.map((subCat) => (
@@ -251,14 +388,17 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
                 MENU
               </span>
             )}
-            <button onClick={onClose} className="text-xs uppercase tracking-[0.2em] text-neutral-500 cursor-pointer">
+            <button
+              onClick={onClose}
+              className="text-xs uppercase tracking-[0.2em] text-neutral-500 cursor-pointer"
+            >
               Close [X]
             </button>
           </div>
 
           <div ref={mobilePanelRef} className="flex-1 overflow-y-auto px-6 py-6">
             {!mobileSubView ? (
-              <div className="flex flex-col space-y-6 pb-8">
+              <div className="flex flex-col space-y-6 pb-12">
                 <div className="space-y-5 pb-6 border-b border-neutral-100">
                   {TABS_LIST.map((tab) => (
                     <button
@@ -301,16 +441,8 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
                     )
                   )}
 
-                  <button
-                    onClick={() => {
-                      onClose();
-                      if (onOpenContact) onOpenContact();
-                    }}
-                    className="text-[11px] tracking-[0.25em] text-left uppercase font-medium text-neutral-950 pt-4 border-t border-neutral-100 flex items-center justify-between w-full cursor-pointer"
-                  >
-                    <span>CLIENT ADVISOR (CALL US)</span>
-                    <span>&gt;</span>
-                  </button>
+                  {/* Synced Account, Orders, Wishlist & Concierge Block */}
+                  {renderClientUtilities()}
                 </div>
               </div>
             ) : (
@@ -321,7 +453,10 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
 
                 {/* Mobile Editorial Campaign Card */}
                 {currentPillarData.featuredCampaign &&
-                  renderCampaignCard(currentPillarData.featuredCampaign, activePillar)}
+                  renderCampaignCard(
+                    currentPillarData.featuredCampaign,
+                    activePillar
+                  )}
 
                 <div className="flex flex-col space-y-8">
                   {currentPillarData.sections.map((subCat) => (
@@ -355,7 +490,6 @@ export default function MenuDrawer({ isOpen, onClose, onOpenContact }: MenuDrawe
             )}
           </div>
         </div>
-
       </div>
     </div>
   );
