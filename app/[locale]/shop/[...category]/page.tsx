@@ -14,15 +14,15 @@ const MASTER_FRONTEND_PRODUCTS = [
     name: "COLONIA DELUXE",
     slug: "colonia-deluxe",
     base_price: 72000, // Updated: 40% OFF from 120,000
-    images: ["/images/img/Colonia Deluxe.jpg", "/images/img/perfume3.jpg"],
+    images: ["/images/img/Colonia Deluxe.jpg", "/images/img/Colonia Deluxe 2.jpg"],
     pillar: "fragrance",
-    category_slug: "pb-frag-mens" 
+    category_slug: "pb-frag-mens"
   },
   {
     id: "10000000-0000-0000-0000-000000000002",
     name: "ELIXIR OF GODS",
     slug: "elixir-of-gods",
-    base_price: 72000, // Updated: 40% OFF from 120,000 
+    base_price: 72000, // Updated: 40% OFF from 120,000
     images: ["/images/img/perfume2.jpg", "/images/img/perfume4.jpg"],
     pillar: "fragrance",
     category_slug: "pb-frag-mens"
@@ -31,19 +31,19 @@ const MASTER_FRONTEND_PRODUCTS = [
     id: "20000000-0000-0000-0000-000000000001",
     name: "THE OBSIDIAN MOCHA OVERCOAT",
     slug: "obsidian-mocha-overcoat",
-    base_price: 155000, 
+    base_price: 155000,
     images: ["/images/img/Brown overcoat 1.jpg", "/images/img/Brown overcoat 2.jpg"],
     pillar: "fashion",
-    category_slug: "men-jackets-coats" 
+    category_slug: "men-jackets-coats"
   },
   {
-    id: "30000000-0000-0000-0000-000000000001", 
+    id: "30000000-0000-0000-0000-000000000001",
     name: "THE NOIR LUG-SOLE CHELSEA BOOT",
     slug: "noir-lug-sole-chelsea-boot",
-    base_price: 95000, 
+    base_price: 95000,
     images: ["/images/img/Black chelsea boot 2.jpg", "/images/img/product4.jpg"],
     pillar: "fashion",
-    category_slug: ["men-shoes", "men-shoes-view-all", "men-boots-ankle-boots"] 
+    category_slug: ["men-shoes", "men-shoes-view-all", "men-boots-ankle-boots"]
   },
   {
     id: "30000000-0000-0000-0000-000000000002",
@@ -122,6 +122,21 @@ const MASTER_FRONTEND_PRODUCTS = [
   }
 ];
 
+const JOURNAL_IMAGES = [
+  {
+    src: "/images/img/Journal image.JPG",
+    alt: "House of Fizac Journal Cover"
+  },
+  {
+    src: "/images/img/Journal 2 image.JPG",
+    alt: "House of Fizac Journal Spread Two"
+  },
+  {
+    src: "/images/img/Journal 3 image.JPG",
+    alt: "House of Fizac Journal Spread Three"
+  }
+];
+
 interface ProductItem {
   id: string;
   name: string;
@@ -136,28 +151,36 @@ interface ProductItem {
 export default function CategoryShelfPage() {
   const params = useParams();
   const currentLocale = typeof params?.locale === "string" ? params.locale.toLowerCase() : "ng";
-  
-  const categorySegments = Array.isArray(params?.category) 
-    ? params.category 
-    : typeof params?.category === "string" 
-      ? [params.category] 
+
+  const categorySegments = Array.isArray(params?.category)
+    ? params.category
+    : typeof params?.category === "string"
+      ? [params.category]
       : [];
 
+  const pathString = categorySegments.join("/").toLowerCase();
+  const isHouseOfFizacJournal =
+    pathString.includes("wrd-group-house") || pathString.includes("house-of-fizac");
+
   const [products, setProducts] = useState<ProductItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(!isHouseOfFizacJournal);
 
   useEffect(() => {
+    if (isHouseOfFizacJournal) {
+      setLoading(false);
+      return;
+    }
+
     async function fetchLocalBoutiqueInventory() {
       try {
         setLoading(true);
-        
-        const pathString = categorySegments.join("/").toLowerCase();
+
         const lastSegment = (categorySegments[categorySegments.length - 1] || "").toLowerCase();
 
         // 1. SPECIFIC CATEGORY & SUBCATEGORY FILTER (Priority Execution)
         if (categorySegments.length > 0) {
           const items = MASTER_FRONTEND_PRODUCTS.filter((p) => {
-            const productCategories = Array.isArray(p.category_slug) 
+            const productCategories = Array.isArray(p.category_slug)
               ? p.category_slug.map((s) => s.toLowerCase())
               : [p.category_slug.toLowerCase()];
 
@@ -178,19 +201,26 @@ export default function CategoryShelfPage() {
         }
 
         // 2. BROAD PILLAR FALLBACKS (Only runs if no specific subcategory matched)
-        if (pathString.includes("haute-parfumerie") || pathString.includes("pb-frag-view-all") || pathString.includes("fragrance")) {
+        if (
+          pathString.includes("haute-parfumerie") ||
+          pathString.includes("pb-frag-view-all") ||
+          pathString.includes("fragrance")
+        ) {
           setProducts(MASTER_FRONTEND_PRODUCTS.filter((p) => p.pillar === "fragrance"));
           return;
         }
 
-        if (pathString.includes("ready-to-wear") || pathString.includes("clothing") || pathString.includes("fashion")) {
+        if (
+          pathString.includes("ready-to-wear") ||
+          pathString.includes("clothing") ||
+          pathString.includes("fashion")
+        ) {
           setProducts(MASTER_FRONTEND_PRODUCTS.filter((p) => p.pillar === "fashion"));
           return;
         }
 
         // 3. ULTIMATE SAFETY BACKUP
         setProducts(MASTER_FRONTEND_PRODUCTS);
-
       } catch (err) {
         console.error("Local storefront compilation exception error details:", err);
         setProducts([]);
@@ -205,9 +235,9 @@ export default function CategoryShelfPage() {
       setProducts(MASTER_FRONTEND_PRODUCTS);
       setLoading(false);
     }
-  }, [categorySegments]);
+  }, [categorySegments, isHouseOfFizacJournal, pathString]);
 
-  // COMPLETE GLOBAL MULTI-CURRENCY CONVERSION MATRIX ENGINE 
+  // COMPLETE GLOBAL MULTI-CURRENCY CONVERSION MATRIX ENGINE
   const getLocalizedPrice = (amountInNaira: number, localeKey: string) => {
     const market = GLOBAL_MARKET_MATRIX[localeKey] || GLOBAL_MARKET_MATRIX["int"];
     let languageFormattingCode = `en-${market.localeCode.toUpperCase()}`;
@@ -261,10 +291,43 @@ export default function CategoryShelfPage() {
     );
   }
 
+  if (isHouseOfFizacJournal) {
+    return (
+      <main className="w-full min-h-screen bg-white text-black font-sans pt-28 pb-32">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12">
+          <div className="flex flex-col items-center text-center mb-16">
+            <span className="text-[9px] tracking-[0.3em] text-neutral-400 font-bold uppercase mb-2">
+              WORLD OF FIZAC · HOUSE JOURNAL
+            </span>
+            <h1 className="text-[22px] sm:text-[28px] tracking-[0.2em] font-light uppercase text-neutral-950">
+              HOUSE OF FIZAC JOURNAL · VOL. 1
+            </h1>
+            <div className="w-8 h-[1px] bg-neutral-900/20 mt-5" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {JOURNAL_IMAGES.map((img) => (
+              <div
+                key={img.src}
+                className="w-full aspect-[3/4] bg-neutral-50 overflow-hidden border border-neutral-100"
+              >
+                <img
+                  src={encodeURI(img.src)}
+                  alt={img.alt}
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="w-full min-h-screen bg-white text-black font-sans pt-28 pb-32">
       <div className="max-w-[1600px] mx-auto px-6 md:px-12">
-        
+
         {/* EDITORIAL SHELF HEADLINE */}
         <div className="flex flex-col items-center text-center mb-16">
           <span className="text-[9px] tracking-[0.3em] text-neutral-400 font-bold uppercase mb-2">
@@ -286,29 +349,29 @@ export default function CategoryShelfPage() {
             </p>
           </div>
         ) : (
-          
+
           /* DYNAMIC MULTI-COLUMN RESPONSIVE COVERS DISPLAY GRID */
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
             {products.map((item) => {
               const calculatedNairaAmount = item.base_price;
 
               return (
-                <Link 
-                  key={item.id} 
-                  href={`/${currentLocale}/product/${item.slug || item.id}`} 
+                <Link
+                  key={item.id}
+                  href={`/${currentLocale}/product/${item.slug || item.id}`}
                   className="group flex flex-col cursor-pointer select-none"
                 >
                   <div className="w-full aspect-[3/4] bg-neutral-50 overflow-hidden mb-4 border border-neutral-100/60 relative">
-                    <img 
-                      src={item.images?.[0] || "/images/img/placeholder.jpg"} 
-                      alt={item.name} 
-                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" 
+                    <img
+                      src={item.images?.[0] || "/images/img/placeholder.jpg"}
+                      alt={item.name}
+                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                     />
                     {item.images?.[1] && (
-                      <img 
-                        src={item.images[1]} 
-                        alt={`${item.name} alternate view`} 
-                        className="w-full h-full object-cover object-center absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100" 
+                      <img
+                        src={item.images[1]}
+                        alt={`${item.name} alternate view`}
+                        className="w-full h-full object-cover object-center absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100"
                       />
                     )}
                   </div>
