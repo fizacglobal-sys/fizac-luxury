@@ -137,6 +137,9 @@ const JOURNAL_IMAGES = [
   }
 ];
 
+const JOURNAL_PDF_URL = "/docs/House_of_Fizac_Journal_Vol_1_v2.pdf";
+const JOURNAL_PDF_FILENAME = "House_of_Fizac_Journal_Vol_1_v2.pdf";
+
 interface ProductItem {
   id: string;
   name: string;
@@ -318,6 +321,26 @@ export default function CategoryShelfPage() {
                 />
               </div>
             ))}
+          </div>
+
+          <div className="mt-14 flex flex-col items-center text-center">
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <a
+                href={JOURNAL_PDF_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-7 py-3.5 bg-neutral-950 text-white text-[11px] tracking-[0.22em] uppercase hover:bg-neutral-800 transition-colors"
+              >
+                Read Journal (PDF)
+              </a>
+              <a
+                href={JOURNAL_PDF_URL}
+                download={JOURNAL_PDF_FILENAME}
+                className="px-7 py-3.5 border border-neutral-900 text-neutral-950 text-[11px] tracking-[0.22em] uppercase hover:bg-neutral-100 transition-colors"
+              >
+                Download PDF
+              </a>
+            </div>
           </div>
         </div>
       </main>
