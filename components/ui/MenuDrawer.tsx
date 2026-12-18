@@ -42,6 +42,7 @@ export default function MenuDrawer({
   const [activePillar, setActivePillar] = useState<string>("new-arrival");
   const [mobileSubView, setMobileSubView] = useState<string | null>(null);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
+  const [logoError, setLogoError] = useState<boolean>(false);
   const desktopPanelRef = useRef<HTMLDivElement>(null);
   const mobilePanelRef = useRef<HTMLDivElement>(null);
 
@@ -105,7 +106,7 @@ export default function MenuDrawer({
             />
           ) : (
             <div className="h-full w-full bg-neutral-950 flex items-start justify-end p-6">
-              <span className="text-[10px] tracking-[0.45em] text-[#C5A059]/40 uppercase font-light select-none">
+              <span className="text-[10px] tracking-[0.45em] text-[#C5A059]/40 uppercase font-medium select-none">
                 FIZAC
               </span>
             </div>
@@ -114,16 +115,16 @@ export default function MenuDrawer({
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
           <div className="absolute inset-0 p-7 md:p-8 flex flex-col justify-end text-white">
-            <span className="text-[9px] tracking-[0.32em] uppercase text-[#E5C97B] mb-2">
+            <span className="text-[9px] tracking-[0.32em] uppercase text-[#E5C97B] font-medium mb-2">
               {campaign.eyebrow}
             </span>
-            <h3 className="text-[16px] md:text-[18px] tracking-[0.22em] font-light uppercase mb-1.5">
+            <h3 className="text-[16px] md:text-[18px] tracking-[0.22em] font-medium uppercase mb-1.5">
               {campaign.title}
             </h3>
-            <p className="text-[11px] tracking-[0.06em] text-neutral-200/90 font-light line-clamp-2 max-w-md mb-4">
+            <p className="text-[11px] tracking-[0.06em] text-neutral-200/95 font-normal line-clamp-2 max-w-md mb-4">
               {campaign.subtitle}
             </p>
-            <span className="text-[10px] tracking-[0.26em] uppercase inline-flex items-center gap-2 border-b border-[#C5A059]/80 pb-1 w-fit group-hover:border-white transition-colors">
+            <span className="text-[10px] tracking-[0.26em] uppercase font-medium inline-flex items-center gap-2 border-b border-[#C5A059]/80 pb-1 w-fit group-hover:border-white transition-colors">
               <span>{campaign.ctaLabel}</span>
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 &rarr;
@@ -137,14 +138,14 @@ export default function MenuDrawer({
 
   const renderClientUtilities = () => (
     <div className="pt-7 border-t border-neutral-200/70 flex flex-col space-y-4">
-      <span className="text-[9px] tracking-[0.32em] text-neutral-400 uppercase">
+      <span className="text-[9px] tracking-[0.32em] text-neutral-500 font-medium uppercase">
         {userEmail ? `CLIENT SPACE · ${userEmail}` : "CLIENT SPACE"}
       </span>
 
       <Link
         href={`/${currentLocale}/account`}
         onClick={onClose}
-        className="text-[11px] tracking-[0.22em] uppercase text-neutral-900 hover:text-neutral-500 transition-colors flex items-center justify-between"
+        className="text-[11px] tracking-[0.22em] uppercase font-medium text-neutral-900 hover:text-neutral-500 transition-colors flex items-center justify-between"
       >
         <span>{userEmail ? "MY ACCOUNT" : "SIGN IN / MY ACCOUNT"}</span>
         <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
@@ -153,7 +154,7 @@ export default function MenuDrawer({
       <Link
         href={`/${currentLocale}/account/orders`}
         onClick={onClose}
-        className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+        className="text-[11px] tracking-[0.22em] uppercase font-normal text-neutral-700 hover:text-black transition-colors flex items-center justify-between"
       >
         <span>MY ORDERS</span>
         <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
@@ -162,7 +163,7 @@ export default function MenuDrawer({
       <Link
         href={`/${currentLocale}/wishlist`}
         onClick={onClose}
-        className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+        className="text-[11px] tracking-[0.22em] uppercase font-normal text-neutral-700 hover:text-black transition-colors flex items-center justify-between"
       >
         <span>WISHLIST</span>
         <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
@@ -171,10 +172,10 @@ export default function MenuDrawer({
       <Link
         href={`/${currentLocale}/bag`}
         onClick={onClose}
-        className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+        className="text-[11px] tracking-[0.22em] uppercase font-normal text-neutral-700 hover:text-black transition-colors flex items-center justify-between"
       >
         <span>SHOPPING BAG</span>
-        <span className="text-[10px] font-mono text-neutral-900">
+        <span className="text-[10px] font-mono font-medium text-neutral-900">
           ({bagCount})
         </span>
       </Link>
@@ -186,7 +187,7 @@ export default function MenuDrawer({
             if (onSignOut) onSignOut();
             onClose();
           }}
-          className="text-[11px] tracking-[0.22em] text-left uppercase text-neutral-400 hover:text-black transition-colors pt-1 cursor-pointer"
+          className="text-[11px] tracking-[0.22em] text-left uppercase font-normal text-neutral-500 hover:text-black transition-colors pt-1 cursor-pointer"
         >
           SIGN OUT
         </button>
@@ -199,7 +200,7 @@ export default function MenuDrawer({
             onClose();
             if (onOpenContact) onOpenContact();
           }}
-          className="text-[11px] tracking-[0.22em] text-left uppercase font-medium text-neutral-950 hover:text-neutral-500 transition-colors flex items-center justify-between w-full cursor-pointer"
+          className="text-[11px] tracking-[0.22em] text-left uppercase font-semibold text-neutral-950 hover:text-neutral-500 transition-colors flex items-center justify-between w-full cursor-pointer"
         >
           <span>CLIENT ADVISOR</span>
           <span className="text-[10px]">&rsaquo;</span>
@@ -208,15 +209,15 @@ export default function MenuDrawer({
         <Link
           href={`/${currentLocale}/shop/srv-group-appointment`}
           onClick={onClose}
-          className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
+          className="text-[11px] tracking-[0.22em] uppercase font-normal text-neutral-700 hover:text-black transition-colors flex items-center justify-between"
         >
           <span>BOOK AN APPOINTMENT</span>
           <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
         </Link>
 
-        <div className="pt-2 flex items-center justify-between text-[9px] tracking-[0.28em] text-neutral-400 uppercase">
-          <span>REGION</span>
-          <span className="text-neutral-800 font-medium">
+        <div className="pt-2 flex items-center justify-between text-[9px] tracking-[0.28em] text-neutral-500 uppercase">
+          <span className="font-medium">REGION</span>
+          <span className="text-neutral-900 font-semibold">
             {activeRegion} · {activeCurrency}
           </span>
         </div>
@@ -240,15 +241,24 @@ export default function MenuDrawer({
         {/* ================= DESKTOP & TABLET PURE WHITE RAIL ================= */}
         <div className="hidden md:flex w-[300px] lg:w-[320px] shrink-0 bg-white border-r border-neutral-200/70 px-9 pt-10 pb-12 flex-col justify-between overflow-y-auto">
           <div>
-            <div className="flex items-center gap-3 pb-7 mb-8 border-b border-neutral-200/70">
-              <span className="inline-flex h-7 w-7 items-center justify-center border border-neutral-900 text-[11px] tracking-[0.22em] font-light text-neutral-950">
-                F
-              </span>
+            <div className="flex items-center gap-3.5 pb-7 mb-8 border-b border-neutral-200/70">
+              {!logoError ? (
+                <img
+                  src="/images/img/logo.png"
+                  alt="FIZAC"
+                  onError={() => setLogoError(true)}
+                  className="h-8 w-8 object-contain"
+                />
+              ) : (
+                <span className="inline-flex h-8 w-8 items-center justify-center border border-neutral-900 text-[12px] tracking-[0.2em] font-semibold text-neutral-950">
+                  F
+                </span>
+              )}
               <div className="flex flex-col">
-                <span className="text-[11px] tracking-[0.34em] uppercase font-normal text-neutral-950">
+                <span className="text-[11px] tracking-[0.34em] uppercase font-semibold text-neutral-950">
                   FIZAC
                 </span>
-                <span className="text-[8px] tracking-[0.3em] uppercase text-neutral-400">
+                <span className="text-[8px] tracking-[0.3em] uppercase font-medium text-neutral-500">
                   MAISON
                 </span>
               </div>
@@ -267,14 +277,14 @@ export default function MenuDrawer({
                     onClick={() => setActivePillar(tab.id)}
                     className={`text-[12px] tracking-[0.22em] text-left uppercase flex justify-between items-center w-full transition-all duration-200 hover:text-black group cursor-pointer ${
                       isSelected
-                        ? "text-black font-medium pl-3 border-l border-[#C5A059]"
-                        : "text-neutral-500 font-light pl-0 border-l border-transparent"
+                        ? "text-black font-semibold pl-3 border-l-2 border-[#C5A059]"
+                        : "text-neutral-600 font-normal pl-0 border-l-2 border-transparent"
                     }`}
                   >
                     <span>{tab.label}</span>
                     {hasSubMenus && (
                       <span
-                        className={`text-[10px] transition-transform duration-200 group-hover:translate-x-1 ${
+                        className={`text-[11px] transition-transform duration-200 group-hover:translate-x-1 ${
                           isSelected ? "text-[#C5A059]" : "text-neutral-400"
                         }`}
                       >
@@ -297,7 +307,7 @@ export default function MenuDrawer({
                     key={link.id}
                     href={`/${currentLocale}${link.href}`}
                     onClick={onClose}
-                    className="text-[11px] tracking-[0.25em] font-light text-neutral-500 hover:text-black transition-colors block uppercase"
+                    className="text-[11px] tracking-[0.25em] font-normal text-neutral-600 hover:text-black transition-colors block uppercase"
                   >
                     {link.label}
                   </Link>
@@ -314,13 +324,13 @@ export default function MenuDrawer({
                   onClick={() => setActivePillar(link.id)}
                   className={`text-[11px] tracking-[0.25em] text-left uppercase flex justify-between items-center w-full transition-all duration-200 hover:text-black group cursor-pointer ${
                     isSelected
-                      ? "text-black font-medium pl-3 border-l border-[#C5A059]"
-                      : "text-neutral-500 font-light border-l border-transparent"
+                      ? "text-black font-semibold pl-3 border-l-2 border-[#C5A059]"
+                      : "text-neutral-600 font-normal border-l-2 border-transparent"
                   }`}
                 >
                   <span>{link.label}</span>
                   {hasSubMenus && (
-                    <span className="text-[9px] text-neutral-400 group-hover:translate-x-1 transition-transform">
+                    <span className="text-[10px] text-neutral-400 group-hover:translate-x-1 transition-transform">
                       &rsaquo;
                     </span>
                   )}
@@ -339,7 +349,7 @@ export default function MenuDrawer({
           className="hidden md:flex md:flex-1 flex-col px-12 lg:px-16 pt-10 pb-14 overflow-y-auto bg-white relative"
         >
           <div className="flex items-center justify-between pb-6 mb-9 border-b border-neutral-200/70 w-full shrink-0">
-            <h2 className="text-[11px] tracking-[0.32em] font-light text-neutral-500 uppercase">
+            <h2 className="text-[11px] tracking-[0.32em] font-medium text-neutral-600 uppercase">
               {currentPillarData.title}
             </h2>
 
@@ -347,10 +357,10 @@ export default function MenuDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close Menu"
-              className="text-neutral-400 hover:text-black transition-colors p-1 cursor-pointer"
+              className="text-neutral-500 hover:text-black transition-colors p-1 cursor-pointer"
             >
               <svg
-                className="w-5 h-5 stroke-[1.25]"
+                className="w-5 h-5 stroke-[1.5]"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -377,11 +387,11 @@ export default function MenuDrawer({
                   <Link
                     href={`/${currentLocale}/shop/${subCat.slug}`}
                     onClick={onClose}
-                    className="text-[11.5px] tracking-[0.22em] font-normal text-neutral-900 uppercase hover:text-neutral-500 transition-colors"
+                    className="text-[11.5px] tracking-[0.22em] font-medium text-neutral-950 uppercase hover:text-neutral-500 transition-colors"
                   >
                     {subCat.subCategoryName}
                   </Link>
-                  <span className="text-[10px] text-neutral-400 select-none">
+                  <span className="text-[11px] text-neutral-400 select-none">
                     &rsaquo;
                   </span>
                 </div>
@@ -392,7 +402,7 @@ export default function MenuDrawer({
                       <Link
                         href={`/${currentLocale}/shop/${leaf.slug}`}
                         onClick={onClose}
-                        className="text-[11px] tracking-[0.18em] font-light text-neutral-600 hover:text-black hover:translate-x-1 transition-all duration-200 inline-block uppercase"
+                        className="text-[11px] tracking-[0.18em] font-normal text-neutral-700 hover:text-black hover:translate-x-1 transition-all duration-200 inline-block uppercase"
                       >
                         {leaf.name}
                       </Link>
@@ -411,19 +421,19 @@ export default function MenuDrawer({
               <button
                 type="button"
                 onClick={() => setMobileSubView(null)}
-                className="text-[10.5px] tracking-[0.24em] uppercase font-normal flex items-center gap-2 text-neutral-900 cursor-pointer"
+                className="text-[10.5px] tracking-[0.24em] uppercase font-medium flex items-center gap-2 text-neutral-950 cursor-pointer"
               >
                 <span>&larr;</span> BACK
               </button>
             ) : (
-              <span className="text-[11px] tracking-[0.3em] uppercase text-neutral-900 font-light">
+              <span className="text-[11px] tracking-[0.3em] uppercase text-neutral-950 font-semibold">
                 FIZAC
               </span>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="text-[10px] uppercase tracking-[0.24em] text-neutral-500 hover:text-black cursor-pointer"
+              className="text-[10px] uppercase tracking-[0.24em] font-medium text-neutral-600 hover:text-black cursor-pointer"
             >
               Close
             </button>
@@ -441,7 +451,7 @@ export default function MenuDrawer({
                         setActivePillar(tab.id);
                         setMobileSubView(tab.id);
                       }}
-                      className="text-[12px] tracking-[0.22em] text-left uppercase font-light flex justify-between items-center w-full py-2 text-neutral-900 cursor-pointer"
+                      className="text-[12px] tracking-[0.22em] text-left uppercase font-normal flex justify-between items-center w-full py-2 text-neutral-950 cursor-pointer"
                     >
                       <span>{tab.label}</span>
                       <span className="text-neutral-400 text-xs">&rsaquo;</span>
@@ -456,7 +466,7 @@ export default function MenuDrawer({
                         key={link.id}
                         href={`/${currentLocale}${link.href}`}
                         onClick={onClose}
-                        className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 block py-1.5"
+                        className="text-[11px] tracking-[0.22em] uppercase font-normal text-neutral-700 block py-1.5"
                       >
                         {link.label}
                       </Link>
@@ -468,7 +478,7 @@ export default function MenuDrawer({
                           setActivePillar(link.id);
                           setMobileSubView(link.id);
                         }}
-                        className="text-[11px] tracking-[0.22em] text-left uppercase font-light flex justify-between items-center w-full py-1.5 text-neutral-600 cursor-pointer"
+                        className="text-[11px] tracking-[0.22em] text-left uppercase font-normal flex justify-between items-center w-full py-1.5 text-neutral-700 cursor-pointer"
                       >
                         <span>{link.label}</span>
                         <span className="text-neutral-400 text-xs">&rsaquo;</span>
@@ -481,7 +491,7 @@ export default function MenuDrawer({
               </div>
             ) : (
               <div className="space-y-6 pb-12">
-                <h3 className="text-[11px] uppercase tracking-[0.3em] text-neutral-400 font-light border-b border-neutral-200/70 pb-3">
+                <h3 className="text-[11px] uppercase tracking-[0.3em] text-neutral-600 font-medium border-b border-neutral-200/70 pb-3">
                   {currentPillarData.title}
                 </h3>
 
@@ -497,7 +507,7 @@ export default function MenuDrawer({
                       <Link
                         href={`/${currentLocale}/shop/${subCat.slug}`}
                         onClick={onClose}
-                        className="text-[12px] uppercase tracking-[0.22em] font-normal text-neutral-900 flex justify-between items-center border-b border-neutral-200/70 pb-2"
+                        className="text-[12px] uppercase tracking-[0.22em] font-medium text-neutral-950 flex justify-between items-center border-b border-neutral-200/70 pb-2"
                       >
                         <span>{subCat.subCategoryName}</span>
                         <span className="text-neutral-400 text-xs">&rsaquo;</span>
@@ -509,7 +519,7 @@ export default function MenuDrawer({
                             <Link
                               href={`/${currentLocale}/shop/${leaf.slug}`}
                               onClick={onClose}
-                              className="text-[11px] tracking-[0.18em] text-neutral-600 hover:text-black block py-1 uppercase"
+                              className="text-[11px] tracking-[0.18em] font-normal text-neutral-700 hover:text-black block py-1 uppercase"
                             >
                               {leaf.name}
                             </Link>
