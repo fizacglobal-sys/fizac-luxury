@@ -28,6 +28,8 @@ interface SecondaryLinkItem {
   href?: string;
 }
 
+const FIZAC_LOGO_SRC = encodeURI("/images/img/fizac logo.PNG");
+
 export default function MenuDrawer({
   isOpen,
   onClose,
@@ -84,6 +86,46 @@ export default function MenuDrawer({
   };
 
   const secondaryLinks = SECONDARY_LINKS_LIST as SecondaryLinkItem[];
+
+  const renderBrandMark = () => (
+    <div className="flex items-center gap-3">
+      {!logoError ? (
+        <img
+          src={FIZAC_LOGO_SRC}
+          alt="FIZAC"
+          onError={() => setLogoError(true)}
+          className="h-7 w-7 md:h-8 md:w-8 object-contain"
+        />
+      ) : (
+        <span className="inline-flex h-7 w-7 md:h-8 md:w-8 items-center justify-center border border-neutral-900 text-[11px] tracking-[0.2em] font-semibold text-neutral-950">
+          F
+        </span>
+      )}
+      <div className="flex flex-col leading-tight">
+        <span className="text-[11px] tracking-[0.34em] uppercase font-semibold text-neutral-950">
+          FIZAC
+        </span>
+        <span className="text-[8px] tracking-[0.3em] uppercase font-medium text-neutral-500">
+          MAISON
+        </span>
+      </div>
+    </div>
+  );
+
+  const renderCloseIcon = () => (
+    <svg
+      className="w-5 h-5 stroke-[1.5]"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6 18L18 6M6 6l12 12"
+      />
+    </svg>
+  );
 
   const renderCampaignCard = (campaign: FeaturedCampaign, pillarKey: string) => {
     const hasBrokenImg = imgError[pillarKey];
@@ -241,27 +283,8 @@ export default function MenuDrawer({
         {/* ================= DESKTOP & TABLET PURE WHITE RAIL ================= */}
         <div className="hidden md:flex w-[300px] lg:w-[320px] shrink-0 bg-white border-r border-neutral-200/70 px-9 pt-10 pb-12 flex-col justify-between overflow-y-auto">
           <div>
-            <div className="flex items-center gap-3.5 pb-7 mb-8 border-b border-neutral-200/70">
-              {!logoError ? (
-                <img
-                  src="/images/img/logo.png"
-                  alt="FIZAC"
-                  onError={() => setLogoError(true)}
-                  className="h-8 w-8 object-contain"
-                />
-              ) : (
-                <span className="inline-flex h-8 w-8 items-center justify-center border border-neutral-900 text-[12px] tracking-[0.2em] font-semibold text-neutral-950">
-                  F
-                </span>
-              )}
-              <div className="flex flex-col">
-                <span className="text-[11px] tracking-[0.34em] uppercase font-semibold text-neutral-950">
-                  FIZAC
-                </span>
-                <span className="text-[8px] tracking-[0.3em] uppercase font-medium text-neutral-500">
-                  MAISON
-                </span>
-              </div>
+            <div className="pb-7 mb-8 border-b border-neutral-200/70">
+              {renderBrandMark()}
             </div>
 
             <div className="flex flex-col space-y-6">
@@ -359,18 +382,7 @@ export default function MenuDrawer({
               aria-label="Close Menu"
               className="text-neutral-500 hover:text-black transition-colors p-1 cursor-pointer"
             >
-              <svg
-                className="w-5 h-5 stroke-[1.5]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
+              {renderCloseIcon()}
             </button>
           </div>
 
@@ -426,16 +438,15 @@ export default function MenuDrawer({
                 <span>&larr;</span> BACK
               </button>
             ) : (
-              <span className="text-[11px] tracking-[0.3em] uppercase text-neutral-950 font-semibold">
-                FIZAC
-              </span>
+              renderBrandMark()
             )}
             <button
               type="button"
               onClick={onClose}
-              className="text-[10px] uppercase tracking-[0.24em] font-medium text-neutral-600 hover:text-black cursor-pointer"
+              aria-label="Close Menu"
+              className="text-neutral-600 hover:text-black transition-colors p-1 -mr-1 cursor-pointer"
             >
-              Close
+              {renderCloseIcon()}
             </button>
           </div>
 

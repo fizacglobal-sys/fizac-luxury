@@ -562,7 +562,7 @@ export const NAVIGATION_TREE: Record<string, NavigationTreePillar> = {
       eyebrow: "HAUTE PARFUMERIE • 65ML EXTRAIT",
       title: "ELIXIR OF GODS & COLONIA DELUXE",
       subtitle: "High-concentration macerated parfum extracts engineered for enduring tropical sillage.",
-      imageUrl: "/images/campaigns/parfumerie-hero.jpg",
+      imageUrl: "/images/img/IMG_9939.JPG",
       ctaLabel: "DISCOVER THE SCENTS",
       href: "/shop/haute-parfumerie"
     },
