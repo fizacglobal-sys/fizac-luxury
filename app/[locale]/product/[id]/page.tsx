@@ -15,7 +15,7 @@ const MASTER_FRONTEND_COLLECTION = [
     name: "COLONIA DELUXE",
     slug: "colonia-deluxe",
     base_price: 72000, // Updated: 40% OFF from 120,000
-    images: ["/images/img/Colonia Deluxe.jpg", "/images/img/perfume3.jpg"],
+    images: ["/images/img/Colonia Deluxe.jpg", "/images/img/Colonia Deluxe 2.jpg"],
     product_description:
       "Designed for the modern connoisseur, COLONIA DELUXE by Fizac Fragrance redefines the classic, sun-drenched freshness of traditional colognes by infusing it with an unapologetic, contemporary depth. It captures the essence of refined luxury—opening with an explosive, invigorating brightness before settling into a rich, magnetic trail that commands attention. Crafted with high-performance projection in mind, this is not a scent that fades into the background, tailored for individuals who demand both timeless elegance and unforgettable presence.",
     product_details: [

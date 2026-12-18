@@ -22,6 +22,12 @@ interface MenuDrawerProps {
   onSignOut?: () => void;
 }
 
+interface SecondaryLinkItem {
+  id: string;
+  label: string;
+  href?: string;
+}
+
 export default function MenuDrawer({
   isOpen,
   onClose,
@@ -45,18 +51,25 @@ export default function MenuDrawer({
     (typeof params?.locale === "string" ? params.locale.toLowerCase() : "ng");
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
+    if (!isOpen) {
       document.body.style.overflow = "unset";
       setMobileSubView(null);
+      return;
     }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
-  // Reset scroll to top whenever switching pillars so the campaign card is always visible
   useEffect(() => {
     if (desktopPanelRef.current) desktopPanelRef.current.scrollTop = 0;
     if (mobilePanelRef.current) mobilePanelRef.current.scrollTop = 0;
@@ -69,7 +82,8 @@ export default function MenuDrawer({
     sections: []
   };
 
-  // Hardened Editorial Campaign Spotlight Card (Never squishes or collapses)
+  const secondaryLinks = SECONDARY_LINKS_LIST as SecondaryLinkItem[];
+
   const renderCampaignCard = (campaign: FeaturedCampaign, pillarKey: string) => {
     const hasBrokenImg = imgError[pillarKey];
 
@@ -77,41 +91,39 @@ export default function MenuDrawer({
       <Link
         href={`/${currentLocale}${campaign.href}`}
         onClick={onClose}
-        className="group relative block w-full shrink-0 overflow-hidden bg-neutral-950 border border-neutral-200 mb-10"
+        className="group relative block w-full shrink-0 overflow-hidden bg-neutral-950 border border-neutral-200/80 mb-12"
       >
-        <div className="relative h-52 md:h-56 min-h-[208px] md:min-h-[224px] w-full overflow-hidden">
+        <div className="relative h-56 md:h-64 w-full overflow-hidden">
           {!hasBrokenImg ? (
             <img
-              src={campaign.imageUrl}
+              src={encodeURI(campaign.imageUrl)}
               alt={campaign.title}
               onError={() =>
                 setImgError((prev) => ({ ...prev, [pillarKey]: true }))
               }
-              className="h-full w-full object-cover opacity-80 transition-transform duration-700 ease-out group-hover:scale-105"
+              className="h-full w-full object-cover opacity-85 transition-transform duration-1000 ease-out group-hover:scale-105"
             />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-stone-800 flex items-start justify-end p-6">
-              <span className="text-[10px] tracking-[0.45em] text-white/20 uppercase font-light select-none">
+            <div className="h-full w-full bg-neutral-950 flex items-start justify-end p-6">
+              <span className="text-[10px] tracking-[0.45em] text-[#C5A059]/40 uppercase font-light select-none">
                 FIZAC
               </span>
             </div>
           )}
 
-          {/* Editorial Dark Gradient Scrim */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
-          {/* Campaign Typography Overlay */}
-          <div className="absolute inset-0 p-6 md:p-7 flex flex-col justify-end text-white">
-            <span className="text-[9px] tracking-[0.28em] uppercase text-neutral-300 mb-1.5">
+          <div className="absolute inset-0 p-7 md:p-8 flex flex-col justify-end text-white">
+            <span className="text-[9px] tracking-[0.32em] uppercase text-[#E5C97B] mb-2">
               {campaign.eyebrow}
             </span>
-            <h3 className="text-[15px] md:text-[17px] tracking-[0.22em] font-medium uppercase mb-1.5">
+            <h3 className="text-[16px] md:text-[18px] tracking-[0.22em] font-light uppercase mb-1.5">
               {campaign.title}
             </h3>
-            <p className="text-[11px] tracking-[0.06em] text-neutral-300 font-light line-clamp-2 max-w-md mb-3">
+            <p className="text-[11px] tracking-[0.06em] text-neutral-200/90 font-light line-clamp-2 max-w-md mb-4">
               {campaign.subtitle}
             </p>
-            <span className="text-[10px] tracking-[0.25em] uppercase inline-flex items-center gap-2 border-b border-white/60 pb-1 w-fit group-hover:border-white transition-colors">
+            <span className="text-[10px] tracking-[0.26em] uppercase inline-flex items-center gap-2 border-b border-[#C5A059]/80 pb-1 w-fit group-hover:border-white transition-colors">
               <span>{campaign.ctaLabel}</span>
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 &rarr;
@@ -123,10 +135,9 @@ export default function MenuDrawer({
     );
   };
 
-  // Gucci-Style Synced Client Account & Utility Block (Desktop + Mobile)
   const renderClientUtilities = () => (
-    <div className="pt-6 border-t border-neutral-200 flex flex-col space-y-4">
-      <span className="text-[9px] tracking-[0.3em] text-neutral-400 uppercase">
+    <div className="pt-7 border-t border-neutral-200/70 flex flex-col space-y-4">
+      <span className="text-[9px] tracking-[0.32em] text-neutral-400 uppercase">
         {userEmail ? `CLIENT SPACE · ${userEmail}` : "CLIENT SPACE"}
       </span>
 
@@ -136,7 +147,7 @@ export default function MenuDrawer({
         className="text-[11px] tracking-[0.22em] uppercase text-neutral-900 hover:text-neutral-500 transition-colors flex items-center justify-between"
       >
         <span>{userEmail ? "MY ACCOUNT" : "SIGN IN / MY ACCOUNT"}</span>
-        <span className="text-neutral-400 text-[10px]">&gt;</span>
+        <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
       </Link>
 
       <Link
@@ -145,7 +156,7 @@ export default function MenuDrawer({
         className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
       >
         <span>MY ORDERS</span>
-        <span className="text-neutral-400 text-[10px]">&gt;</span>
+        <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
       </Link>
 
       <Link
@@ -154,7 +165,7 @@ export default function MenuDrawer({
         className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
       >
         <span>WISHLIST</span>
-        <span className="text-neutral-400 text-[10px]">&gt;</span>
+        <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
       </Link>
 
       <Link
@@ -170,6 +181,7 @@ export default function MenuDrawer({
 
       {userEmail && (
         <button
+          type="button"
           onClick={() => {
             if (onSignOut) onSignOut();
             onClose();
@@ -180,17 +192,17 @@ export default function MenuDrawer({
         </button>
       )}
 
-      {/* Concierge & Region Footer */}
       <div className="pt-4 border-t border-neutral-100 flex flex-col space-y-3.5">
         <button
+          type="button"
           onClick={() => {
             onClose();
             if (onOpenContact) onOpenContact();
           }}
           className="text-[11px] tracking-[0.22em] text-left uppercase font-medium text-neutral-950 hover:text-neutral-500 transition-colors flex items-center justify-between w-full cursor-pointer"
         >
-          <span>CLIENT ADVISOR (CALL US)</span>
-          <span className="text-[10px]">&gt;</span>
+          <span>CLIENT ADVISOR</span>
+          <span className="text-[10px]">&rsaquo;</span>
         </button>
 
         <Link
@@ -199,10 +211,10 @@ export default function MenuDrawer({
           className="text-[11px] tracking-[0.22em] uppercase text-neutral-600 hover:text-black transition-colors flex items-center justify-between"
         >
           <span>BOOK AN APPOINTMENT</span>
-          <span className="text-neutral-400 text-[10px]">&gt;</span>
+          <span className="text-neutral-400 text-[10px]">&rsaquo;</span>
         </Link>
 
-        <div className="pt-2 flex items-center justify-between text-[10px] tracking-[0.22em] text-neutral-400 uppercase">
+        <div className="pt-2 flex items-center justify-between text-[9px] tracking-[0.28em] text-neutral-400 uppercase">
           <span>REGION</span>
           <span className="text-neutral-800 font-medium">
             {activeRegion} · {activeCurrency}
@@ -214,52 +226,69 @@ export default function MenuDrawer({
 
   return (
     <div
-      style={{ fontFamily: "'Helvetica Neue', Arial, 'Helvetica', sans-serif" }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Fizac Navigation"
       className="fixed inset-0 z-50 flex"
     >
-      {/* Background dimmer mask overlay */}
       <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-xs"
+        className="absolute inset-0 bg-black/35 backdrop-blur-[2px]"
         onClick={onClose}
       />
 
-      {/* Main Slide-out Panel Frame Box */}
-      <div className="relative w-full max-w-[960px] bg-white h-dvh shadow-2xl flex flex-col md:flex-row transition-transform duration-300 text-black overflow-hidden ml-auto">
-        {/* ================= DESKTOP & TABLET VIEW (Two-Column Split Drawer) ================= */}
-        <div className="hidden md:flex w-[300px] lg:w-[320px] shrink-0 bg-neutral-50 border-r border-neutral-200 p-8 pt-24 pb-12 flex-col justify-between overflow-y-auto">
-          <div className="flex flex-col space-y-6">
-            {TABS_LIST.map((tab) => {
-              const isSelected = activePillar === tab.id;
-              const hasSubMenus =
-                (NAVIGATION_TREE[tab.id]?.sections?.length ?? 0) > 0;
+      <div className="relative w-full max-w-[1020px] bg-white h-dvh shadow-2xl flex flex-col md:flex-row text-black overflow-hidden ml-auto border-l border-neutral-200/80">
+        {/* ================= DESKTOP & TABLET PURE WHITE RAIL ================= */}
+        <div className="hidden md:flex w-[300px] lg:w-[320px] shrink-0 bg-white border-r border-neutral-200/70 px-9 pt-10 pb-12 flex-col justify-between overflow-y-auto">
+          <div>
+            <div className="flex items-center gap-3 pb-7 mb-8 border-b border-neutral-200/70">
+              <span className="inline-flex h-7 w-7 items-center justify-center border border-neutral-900 text-[11px] tracking-[0.22em] font-light text-neutral-950">
+                F
+              </span>
+              <div className="flex flex-col">
+                <span className="text-[11px] tracking-[0.34em] uppercase font-normal text-neutral-950">
+                  FIZAC
+                </span>
+                <span className="text-[8px] tracking-[0.3em] uppercase text-neutral-400">
+                  MAISON
+                </span>
+              </div>
+            </div>
 
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActivePillar(tab.id)}
-                  className={`text-[12px] tracking-[0.2em] text-left uppercase flex justify-between items-center w-full transition-all duration-200 hover:text-black group cursor-pointer ${
-                    isSelected
-                      ? "text-black font-medium translate-x-1"
-                      : "text-neutral-500 font-normal"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  {hasSubMenus && (
-                    <span
-                      className={`text-[10px] tracking-normal font-normal text-neutral-400 transition-transform group-hover:translate-x-1 ${
-                        isSelected ? "text-black scale-110" : ""
-                      }`}
-                    >
-                      &gt;
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            <div className="flex flex-col space-y-6">
+              {TABS_LIST.map((tab) => {
+                const isSelected = activePillar === tab.id;
+                const hasSubMenus =
+                  (NAVIGATION_TREE[tab.id]?.sections?.length ?? 0) > 0;
+
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActivePillar(tab.id)}
+                    className={`text-[12px] tracking-[0.22em] text-left uppercase flex justify-between items-center w-full transition-all duration-200 hover:text-black group cursor-pointer ${
+                      isSelected
+                        ? "text-black font-medium pl-3 border-l border-[#C5A059]"
+                        : "text-neutral-500 font-light pl-0 border-l border-transparent"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    {hasSubMenus && (
+                      <span
+                        className={`text-[10px] transition-transform duration-200 group-hover:translate-x-1 ${
+                          isSelected ? "text-[#C5A059]" : "text-neutral-400"
+                        }`}
+                      >
+                        &rsaquo;
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="mt-12 pt-8 border-t border-neutral-200 flex flex-col space-y-5">
-            {SECONDARY_LINKS_LIST.map((link) => {
+          <div className="mt-12 pt-8 border-t border-neutral-200/70 flex flex-col space-y-5">
+            {secondaryLinks.map((link) => {
               const isSelected = activePillar === link.id;
 
               if (link.href) {
@@ -268,7 +297,7 @@ export default function MenuDrawer({
                     key={link.id}
                     href={`/${currentLocale}${link.href}`}
                     onClick={onClose}
-                    className="text-[11px] tracking-[0.25em] font-normal text-neutral-500 hover:text-black transition-colors block uppercase"
+                    className="text-[11px] tracking-[0.25em] font-light text-neutral-500 hover:text-black transition-colors block uppercase"
                   >
                     {link.label}
                   </Link>
@@ -281,87 +310,89 @@ export default function MenuDrawer({
               return (
                 <button
                   key={link.id}
+                  type="button"
                   onClick={() => setActivePillar(link.id)}
                   className={`text-[11px] tracking-[0.25em] text-left uppercase flex justify-between items-center w-full transition-all duration-200 hover:text-black group cursor-pointer ${
                     isSelected
-                      ? "text-black font-medium"
-                      : "text-neutral-500 font-normal"
+                      ? "text-black font-medium pl-3 border-l border-[#C5A059]"
+                      : "text-neutral-500 font-light border-l border-transparent"
                   }`}
                 >
                   <span>{link.label}</span>
                   {hasSubMenus && (
-                    <span className="text-[9px] tracking-normal font-normal text-neutral-400 group-hover:translate-x-1 transition-transform">
-                      &gt;
+                    <span className="text-[9px] text-neutral-400 group-hover:translate-x-1 transition-transform">
+                      &rsaquo;
                     </span>
                   )}
                 </button>
               );
             })}
 
-            {/* Synced Account, Orders, Wishlist & Concierge Block */}
             {renderClientUtilities()}
           </div>
         </div>
 
-        {/* RIGHT COMPARTMENT PANEL (Desktop & Tablet): Editorial Campaign + Grid */}
+        {/* ================= RIGHT EDITORIAL DIRECTORY ================= */}
         <div
           id="right-compartment-view"
           ref={desktopPanelRef}
-          className="hidden md:flex md:flex-1 flex-col p-10 lg:p-14 pt-24 overflow-y-auto bg-white relative"
+          className="hidden md:flex md:flex-1 flex-col px-12 lg:px-16 pt-10 pb-14 overflow-y-auto bg-white relative"
         >
-          <button
-            onClick={onClose}
-            aria-label="Close Menu"
-            className="absolute top-8 right-8 text-neutral-400 hover:text-black transition-colors p-1 cursor-pointer"
-          >
-            <svg
-              className="w-6 h-6 stroke-[1.5]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <div className="flex items-center justify-between pb-6 mb-9 border-b border-neutral-200/70 w-full shrink-0">
+            <h2 className="text-[11px] tracking-[0.32em] font-light text-neutral-500 uppercase">
+              {currentPillarData.title}
+            </h2>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Menu"
+              className="text-neutral-400 hover:text-black transition-colors p-1 cursor-pointer"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+              <svg
+                className="w-5 h-5 stroke-[1.25]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
 
-          <h2 className="text-[11px] tracking-[0.3em] font-medium text-neutral-400 mb-6 uppercase border-b border-neutral-100 pb-3 w-full shrink-0">
-            {currentPillarData.title}
-          </h2>
-
-          {/* Editorial Campaign Spotlight Card */}
           {currentPillarData.featuredCampaign &&
             renderCampaignCard(
               currentPillarData.featuredCampaign,
               activePillar
             )}
 
-          <div className="grid grid-cols-2 gap-x-10 lg:gap-x-12 gap-y-12 w-full pb-12">
+          <div className="grid grid-cols-2 gap-x-12 lg:gap-x-14 gap-y-12 w-full pb-12">
             {currentPillarData.sections.map((subCat) => (
               <div key={subCat.slug} className="flex flex-col space-y-5">
-                <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
+                <div className="flex justify-between items-center border-b border-neutral-200/70 pb-2.5">
                   <Link
                     href={`/${currentLocale}/shop/${subCat.slug}`}
                     onClick={onClose}
-                    className="text-[12px] tracking-[0.2em] font-medium text-neutral-900 uppercase hover:text-neutral-500 transition-colors"
+                    className="text-[11.5px] tracking-[0.22em] font-normal text-neutral-900 uppercase hover:text-neutral-500 transition-colors"
                   >
                     {subCat.subCategoryName}
                   </Link>
-                  <span className="text-[10px] font-normal text-neutral-400 select-none">
-                    &gt;
+                  <span className="text-[10px] text-neutral-400 select-none">
+                    &rsaquo;
                   </span>
                 </div>
 
-                <ul className="flex flex-col space-y-3.5 pl-1">
+                <ul className="flex flex-col space-y-3.5">
                   {subCat.subSubCategories.map((leaf) => (
                     <li key={leaf.slug}>
                       <Link
                         href={`/${currentLocale}/shop/${leaf.slug}`}
                         onClick={onClose}
-                        className="text-[11px] tracking-[0.18em] font-normal text-neutral-600 hover:text-black hover:font-medium transition-all block uppercase"
+                        className="text-[11px] tracking-[0.18em] font-light text-neutral-600 hover:text-black hover:translate-x-1 transition-all duration-200 inline-block uppercase"
                       >
                         {leaf.name}
                       </Link>
@@ -373,50 +404,53 @@ export default function MenuDrawer({
           </div>
         </div>
 
-        {/* ================= MOBILE VIEW (Luxury Single-Screen Drill-Down) ================= */}
+        {/* ================= MOBILE EDITORIAL DRILL-DOWN ================= */}
         <div className="flex md:hidden flex-col w-full h-full bg-white relative pt-16">
-          <div className="absolute top-0 left-0 right-0 h-16 px-6 border-b border-neutral-100 flex items-center justify-between bg-white z-10">
+          <div className="absolute top-0 left-0 right-0 h-16 px-6 border-b border-neutral-200/70 flex items-center justify-between bg-white z-10">
             {mobileSubView ? (
               <button
+                type="button"
                 onClick={() => setMobileSubView(null)}
-                className="text-[11px] tracking-[0.2em] uppercase font-medium flex items-center gap-1.5 text-neutral-900 cursor-pointer"
+                className="text-[10.5px] tracking-[0.24em] uppercase font-normal flex items-center gap-2 text-neutral-900 cursor-pointer"
               >
-                <span>&larr;</span> BACK TO MENU
+                <span>&larr;</span> BACK
               </button>
             ) : (
-              <span className="text-[11px] tracking-[0.25em] uppercase text-neutral-400 font-medium">
-                MENU
+              <span className="text-[11px] tracking-[0.3em] uppercase text-neutral-900 font-light">
+                FIZAC
               </span>
             )}
             <button
+              type="button"
               onClick={onClose}
-              className="text-xs uppercase tracking-[0.2em] text-neutral-500 cursor-pointer"
+              className="text-[10px] uppercase tracking-[0.24em] text-neutral-500 hover:text-black cursor-pointer"
             >
-              Close [X]
+              Close
             </button>
           </div>
 
-          <div ref={mobilePanelRef} className="flex-1 overflow-y-auto px-6 py-6">
+          <div ref={mobilePanelRef} className="flex-1 overflow-y-auto px-6 py-7">
             {!mobileSubView ? (
               <div className="flex flex-col space-y-6 pb-12">
-                <div className="space-y-5 pb-6 border-b border-neutral-100">
+                <div className="space-y-5 pb-6 border-b border-neutral-200/70">
                   {TABS_LIST.map((tab) => (
                     <button
                       key={tab.id}
+                      type="button"
                       onClick={() => {
                         setActivePillar(tab.id);
                         setMobileSubView(tab.id);
                       }}
-                      className="text-[12px] tracking-[0.2em] text-left uppercase font-normal flex justify-between items-center w-full py-1.5 text-neutral-900 cursor-pointer"
+                      className="text-[12px] tracking-[0.22em] text-left uppercase font-light flex justify-between items-center w-full py-2 text-neutral-900 cursor-pointer"
                     >
                       <span>{tab.label}</span>
-                      <span className="text-neutral-400 text-xs">&gt;</span>
+                      <span className="text-neutral-400 text-xs">&rsaquo;</span>
                     </button>
                   ))}
                 </div>
 
                 <div className="space-y-5 pt-1">
-                  {SECONDARY_LINKS_LIST.map((link) =>
+                  {secondaryLinks.map((link) =>
                     link.href ? (
                       <Link
                         key={link.id}
@@ -429,29 +463,28 @@ export default function MenuDrawer({
                     ) : (
                       <button
                         key={link.id}
+                        type="button"
                         onClick={() => {
                           setActivePillar(link.id);
                           setMobileSubView(link.id);
                         }}
-                        className="text-[11px] tracking-[0.22em] text-left uppercase font-normal flex justify-between items-center w-full py-1.5 text-neutral-600 cursor-pointer"
+                        className="text-[11px] tracking-[0.22em] text-left uppercase font-light flex justify-between items-center w-full py-1.5 text-neutral-600 cursor-pointer"
                       >
                         <span>{link.label}</span>
-                        <span className="text-neutral-400 text-xs">&gt;</span>
+                        <span className="text-neutral-400 text-xs">&rsaquo;</span>
                       </button>
                     )
                   )}
 
-                  {/* Synced Account, Orders, Wishlist & Concierge Block */}
                   {renderClientUtilities()}
                 </div>
               </div>
             ) : (
               <div className="space-y-6 pb-12">
-                <h3 className="text-[11px] uppercase tracking-[0.3em] text-neutral-400 font-medium border-b border-neutral-100 pb-3">
+                <h3 className="text-[11px] uppercase tracking-[0.3em] text-neutral-400 font-light border-b border-neutral-200/70 pb-3">
                   {currentPillarData.title}
                 </h3>
 
-                {/* Mobile Editorial Campaign Card */}
                 {currentPillarData.featuredCampaign &&
                   renderCampaignCard(
                     currentPillarData.featuredCampaign,
@@ -464,13 +497,13 @@ export default function MenuDrawer({
                       <Link
                         href={`/${currentLocale}/shop/${subCat.slug}`}
                         onClick={onClose}
-                        className="text-[12px] uppercase tracking-[0.2em] font-medium text-neutral-900 flex justify-between items-center border-b border-neutral-100 pb-2"
+                        className="text-[12px] uppercase tracking-[0.22em] font-normal text-neutral-900 flex justify-between items-center border-b border-neutral-200/70 pb-2"
                       >
                         <span>{subCat.subCategoryName}</span>
-                        <span className="text-neutral-400 text-xs">&gt;</span>
+                        <span className="text-neutral-400 text-xs">&rsaquo;</span>
                       </Link>
 
-                      <ul className="flex flex-col space-y-3 pl-1">
+                      <ul className="flex flex-col space-y-3">
                         {subCat.subSubCategories.map((leaf) => (
                           <li key={leaf.slug}>
                             <Link
