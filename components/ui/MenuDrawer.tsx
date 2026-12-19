@@ -28,7 +28,7 @@ interface SecondaryLinkItem {
   href?: string;
 }
 
-const FIZAC_LOGO_SRC = encodeURI("/images/img/fizac logo.PNG");
+const FIZAC_LOGO_SRC = encodeURI("/images/img/fizac_logo 2.png");
 
 export default function MenuDrawer({
   isOpen,
@@ -94,10 +94,10 @@ export default function MenuDrawer({
           src={FIZAC_LOGO_SRC}
           alt="FIZAC"
           onError={() => setLogoError(true)}
-          className="h-7 w-7 md:h-8 md:w-8 object-contain"
+          className="h-8 w-8 md:h-9 md:w-9 object-contain shrink-0"
         />
       ) : (
-        <span className="inline-flex h-7 w-7 md:h-8 md:w-8 items-center justify-center border border-neutral-900 text-[11px] tracking-[0.2em] font-semibold text-neutral-950">
+        <span className="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center border border-neutral-900 text-[11px] tracking-[0.2em] font-semibold text-neutral-950 shrink-0">
           F
         </span>
       )}
