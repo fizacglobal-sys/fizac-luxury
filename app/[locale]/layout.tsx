@@ -13,7 +13,7 @@ const luxuryFont = Montserrat({
 });
 
 const SITE_URL = "https://www.fizacglobal.com";
-const LOGO_URL = encodeURI(`${SITE_URL}/images/img/fizac logo.PNG`);
+const LOGO_URL = `${SITE_URL}/icon.png`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,10 +25,6 @@ export const metadata: Metadata = {
     "Explore exquisite collections of Fashion, Haute Parfumerie, Luxury Footwear, Craftsmanship, and Contemporary Design from Fizac Global.",
   verification: {
     google: "BgrAs6bEYItXSV4uw-UtWP9_6DIv811p9Rcw3kp46_0",
-  },
-  icons: {
-    icon: encodeURI("/images/img/fizac logo.PNG"),
-    apple: encodeURI("/images/img/fizac logo.PNG"),
   },
   openGraph: {
     type: "website",
