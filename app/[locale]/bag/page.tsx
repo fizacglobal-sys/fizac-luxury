@@ -15,8 +15,8 @@ interface BagItem {
   quantity: number;
 }
 
-// Keep "NGN" until Paystack approves USD billing on your dashboard; then change to "USD"
-const INTERNATIONAL_PAYSTACK_CURRENCY: "USD" | "NGN" = "NGN";
+// Live international billing currency (goes live once Paystack approves your USD request)
+const INTERNATIONAL_PAYSTACK_CURRENCY: "USD" | "NGN" = "USD";
 
 const EXCHANGE_RATES_FROM_NGN: Record<string, number> = {
   NGN: 1,
@@ -296,11 +296,7 @@ export default function ShoppingBagPage() {
 
               {!isTargetNaira && (
                 <p className="text-[9px] text-neutral-400 italic font-light tracking-wide leading-relaxed pt-2 lowercase">
-                  - order processes securely in{" "}
-                  {finalBillingCurrency === "USD"
-                    ? `US Dollars (~$${Math.round(usdSummary.converted)})`
-                    : `Nigerian Naira (~₦${Math.round(totalCartNairaSum).toLocaleString()})`}{" "}
-                  via card.
+                  - order processes securely in US Dollars (~${Math.round(usdSummary.converted)}) via card.
                 </p>
               )}
 
