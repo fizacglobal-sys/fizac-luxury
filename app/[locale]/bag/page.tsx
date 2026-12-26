@@ -11,12 +11,12 @@ interface BagItem {
   name: string;
   image: string;
   selected_variant_value: string;
-  base_price: number; // Assumed to be in NGN; adjust normalizeToNaira() if stored in USD
+  base_price: number;
   quantity: number;
 }
 
-// Switch to "NGN" if your Paystack account does not yet have USD international settlement enabled
-const INTERNATIONAL_PAYSTACK_CURRENCY: "USD" | "NGN" = "USD";
+// Keep "NGN" until Paystack approves USD billing on your dashboard; then change to "USD"
+const INTERNATIONAL_PAYSTACK_CURRENCY: "USD" | "NGN" = "NGN";
 
 const EXCHANGE_RATES_FROM_NGN: Record<string, number> = {
   NGN: 1,
@@ -62,7 +62,8 @@ export default function ShoppingBagPage() {
       marketConfig.localeCode === "ng"
         ? "en-NG"
         : `en-${marketConfig.localeCode.toUpperCase()}`;
-    const rate = EXCHANGE_RATES_FROM_NGN[targetCurrency] ?? EXCHANGE_RATES_FROM_NGN.USD;
+    const rate =
+      EXCHANGE_RATES_FROM_NGN[targetCurrency] ?? EXCHANGE_RATES_FROM_NGN.USD;
     const converted = amountInNaira * rate;
 
     let formattedString = "";
@@ -91,7 +92,6 @@ export default function ShoppingBagPage() {
     localStorage.removeItem("fizac_luxury_bag");
   };
 
-  // Treat base_price as NGN (fallback 90000 NGN if missing); verify against your catalog seed
   const totalCartNairaSum = useMemo(() => {
     return bagItems.reduce((acc, item) => {
       const unitNaira =
@@ -105,7 +105,9 @@ export default function ShoppingBagPage() {
   const displaySummary = formatFromNaira(totalCartNairaSum, marketConfig.currency);
   const usdSummary = formatFromNaira(totalCartNairaSum, "USD");
 
-  const finalBillingCurrency = isTargetNaira ? "NGN" : INTERNATIONAL_PAYSTACK_CURRENCY;
+  const finalBillingCurrency = isTargetNaira
+    ? "NGN"
+    : INTERNATIONAL_PAYSTACK_CURRENCY;
   const chargeAmountMajor =
     finalBillingCurrency === "NGN" ? totalCartNairaSum : usdSummary.converted;
 
@@ -143,7 +145,9 @@ export default function ShoppingBagPage() {
       onSuccess: (reference: { reference?: string }) => {
         localStorage.removeItem("fizac_luxury_bag");
         const ref = reference?.reference || paystackConfig.reference;
-        router.push(`/${currentLocale}/checkout/success?ref=${encodeURIComponent(ref)}`);
+        router.push(
+          `/${currentLocale}/checkout/success?ref=${encodeURIComponent(ref)}`
+        );
       },
       onClose: () => {
         console.log("Cart overlay loop dropped by user closure command action.");
