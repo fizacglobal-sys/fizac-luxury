@@ -102,7 +102,7 @@ const RATE_LIMIT_WINDOW_MS = 60000;
 const MAX_REQUESTS_PER_WINDOW = 60;
 
 // =================================================================
-// 2. ROOT HANDLER INTERCEPTOR 
+// 2. ROOT HANDLER INTERCEPTOR
 // =================================================================
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
@@ -122,7 +122,6 @@ export function middleware(request: NextRequest) {
         }
     }
 
-    // ✅ AUTOMATED FIX: Extract first folder cleanly and fallback safely to avoid compilation locks
     const segments = pathname.split('/').filter(Boolean);
     const firstSegment = segments[0] ? segments[0].toLowerCase() : '';
     const pathnameHasLocale = SUPPORTED_LOCALES.has(firstSegment);
@@ -143,7 +142,13 @@ export function middleware(request: NextRequest) {
     }
 
     if (pathname === '/') {
-        return NextResponse.redirect(new URL(`/${DEFAULT_LOCALE}`, request.url));
+        const rawCountry = request.headers.get('x-vercel-ip-country')?.toLowerCase() || '';
+        const mappedCountry = rawCountry === 'gb' ? 'uk' : rawCountry;
+        const targetLocale = SUPPORTED_LOCALES.has(mappedCountry)
+            ? mappedCountry
+            : DEFAULT_LOCALE;
+
+        return NextResponse.redirect(new URL(`/${targetLocale}`, request.url));
     }
 
     return NextResponse.next();
