@@ -29,7 +29,7 @@ const SAMPLE_COLLECTION: ProductItem[] = [
   { id: "4", name: "The Noir Lug-Sole Chelsea Boot", category: "MEN", priceAmount: 95000, image: "/images/img/Black chelsea boot 2.jpg", slug: "noir-lug-sole-chelsea-boot" },
   { id: "5", name: "wHITE PINSTRIPE EMBROIDERED AGBADA SET", category: "MEN", priceAmount: 185000, image: "/images/img/product5.jpg", slug: "white-pinstripe-embroidered-agbada-set" },
   { id: "6", name: "Elixir OF Gods", category: "FRAGRANCE & BEAUTY", priceAmount: 72000, image: "/images/img/IMG_9022.JPG", slug: "elixir-of-gods" },
-  { id: "7", name: "Colonia Deluxe", category: "FRAGRANCE & BEAUTY", priceAmount: 18000, image: "/images/img/fizac-colonia-deluxe-100ml-01.jpg", slug: "colonia-deluxe" },
+  { id: "7", name: "Colonia Deluxe", category: "FRAGRANCE & BEAUTY", priceAmount: 85000, image: "/images/img/fizac-colonia-deluxe-100ml-01.jpg", slug: "colonia-deluxe" },
   { id: "8", name: "Aso Oke Agbada", category: "TRADITIONAL AFRICAN LUXURY", priceAmount: 145000, image: "/images/img/product6.jpg", slug: "aso-oke-agbada" }
 ];
 
