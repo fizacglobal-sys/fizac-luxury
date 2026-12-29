@@ -14,8 +14,8 @@ export default function PerfumeGrid({ currentLocale = "ng" }: PerfumeGridProps) 
   
   // CONFIGURATION: Maps your exact public folder filenames, categories, and 120,000 Naira baseline price
   const perfumeItems = [
-    { id: "p1", name: "Colonia Deluxe", category: "FRAGRANCE & BEAUTY", priceAmount: 72000, image: "/images/img/IMG_9739.JPG", slug: "colonia-deluxe" },
-    { id: "p2", name: "Colonia Deluxe", category: "FRAGRANCE & BEAUTY", priceAmount: 72000, image: "/images/img/IMG_9739.JPG", slug: "colonia-deluxe" },
+    { id: "p1", name: "Colonia Deluxe (20ml)", category: "FRAGRANCE & BEAUTY", priceAmount: 18000, image: "/images/img/fizac-colonia-deluxe-20ml-01.jpg", slug: "colonia-deluxe" },
+{ id: "p2", name: "Colonia Deluxe (100ml)", category: "FRAGRANCE & BEAUTY", priceAmount: 85000, image: "/images/img/fizac-colonia-deluxe-100ml-01.jpg", slug: "colonia-deluxe" },
     { id: "p3", name: "Elixir of Gods", category: "FRAGRANCE & BEAUTY", priceAmount: 72000, image: "/images/img/IMG_9022.JPG", slug: "elixir-of-gods" },
     { id: "p4", name: "Elixir of Gods", category: "FRAGRANCE & BEAUTY", priceAmount: 72000, image: "/images/img/IMG_9022.JPG", slug: "elixir-of-gods" },
   ];
@@ -134,7 +134,7 @@ const getLocalizedPrice = (amount: number, localeKey: string) => {
         {perfumeItems.map((perfume) => (
           <Link 
             key={perfume.id} 
-            href={`/${currentLocale}/shop/product/${perfume.slug}`} 
+            href={`/${currentLocale}/product/${perfume.slug}`}
             className="group flex flex-col cursor-pointer select-none"
           >
             {/* Elegant Portrait Image Canvas Container (Aspect Ratio 3:4) */}
