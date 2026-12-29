@@ -4,17 +4,21 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { GLOBAL_MARKET_MATRIX } from "../../../../middleware";
+import { supabase } from "../../../../lib/supabase";
 
 // ====================================================================
-// 📦 HIGH-LUXURY BRAND ARRAY: FRONTEND CORES SINGLE SOURCE OF TRUTH
+// 📦 HIGH-LUXURY BRAND ARRAY: FALLBACK FOR ITEMS NOT YET IN SUPABASE
 // ====================================================================
-const MASTER_FRONTEND_PRODUCTS = [
+const MASTER_FRONTEND_PRODUCTS: ProductItem[] = [
   {
     id: "10000000-0000-0000-0000-000000000001",
     name: "COLONIA DELUXE",
     slug: "colonia-deluxe",
-    base_price: 72000, // Updated: 40% OFF from 120,000
-    images: ["/images/img/Colonia Deluxe.jpg", "/images/img/Colonia Deluxe 2.jpg"],
+    base_price: 18000,
+    images: [
+      "/images/img/fizac-colonia-deluxe-20ml-01.jpg",
+      "/images/img/fizac-colonia-deluxe-20ml-02.jpg"
+    ],
     pillar: "fragrance",
     category_slug: "pb-frag-mens"
   },
@@ -22,7 +26,7 @@ const MASTER_FRONTEND_PRODUCTS = [
     id: "10000000-0000-0000-0000-000000000002",
     name: "ELIXIR OF GODS",
     slug: "elixir-of-gods",
-    base_price: 72000, // Updated: 40% OFF from 120,000
+    base_price: 72000,
     images: ["/images/img/perfume2.jpg", "/images/img/perfume4.jpg"],
     pillar: "fragrance",
     category_slug: "pb-frag-mens"
@@ -140,6 +144,17 @@ const JOURNAL_IMAGES = [
 const JOURNAL_PDF_URL = "/docs/House_of_Fizac_Journal_Vol_1_v2.pdf";
 const JOURNAL_PDF_FILENAME = "House_of_Fizac_Journal_Vol_1_v2.pdf";
 
+interface ProductVariant {
+  id: string;
+  sku: string | null;
+  size_label: string | null;
+  price_ngn: number;
+  stock_qty: number;
+  is_available: boolean;
+  images: string[];
+  sort_order: number;
+}
+
 interface ProductItem {
   id: string;
   name: string;
@@ -149,6 +164,7 @@ interface ProductItem {
   category_slug: string | string[];
   pillar: string;
   product_description?: string;
+  product_variants?: ProductVariant[];
 }
 
 export default function CategoryShelfPage() {
@@ -174,42 +190,107 @@ export default function CategoryShelfPage() {
       return;
     }
 
-    async function fetchLocalBoutiqueInventory() {
+    let isMounted = true;
+
+    async function fetchBoutiqueInventory() {
       try {
         setLoading(true);
 
+        let catalog: ProductItem[] = [...MASTER_FRONTEND_PRODUCTS];
+
+        const { data: dbProducts, error } = await supabase
+          .from("products")
+          .select(
+            `
+            id,
+            name,
+            slug,
+            base_price,
+            images,
+            pillar,
+            category_slug,
+            product_description,
+            product_variants (
+              id,
+              sku,
+              size_label,
+              price_ngn,
+              stock_qty,
+              is_available,
+              images,
+              sort_order
+            )
+          `
+          )
+          .eq("is_active", true);
+
+        if (!error && Array.isArray(dbProducts) && dbProducts.length > 0) {
+          const mergedMap = new Map<string, ProductItem>();
+
+          for (const item of catalog) {
+            mergedMap.set(item.slug.toLowerCase(), item);
+          }
+
+          for (const row of dbProducts as ProductItem[]) {
+            if (!row.slug) continue;
+            const key = row.slug.toLowerCase();
+            const existing = mergedMap.get(key);
+
+            mergedMap.set(key, {
+              ...existing,
+              ...row,
+              images:
+                Array.isArray(row.images) && row.images.length > 0
+                  ? row.images
+                  : existing?.images || [],
+              category_slug:
+                row.category_slug &&
+                ((Array.isArray(row.category_slug) && row.category_slug.length > 0) ||
+                  (typeof row.category_slug === "string" && row.category_slug.trim().length > 0))
+                  ? row.category_slug
+                  : existing?.category_slug || [],
+              product_variants: Array.isArray(row.product_variants)
+                ? [...row.product_variants].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+                : []
+            });
+          }
+
+          catalog = Array.from(mergedMap.values());
+        } else if (error) {
+          console.warn("Supabase fetch fallback engaged:", error.message);
+        }
+
+        if (!isMounted) return;
+
         const lastSegment = (categorySegments[categorySegments.length - 1] || "").toLowerCase();
 
-        // 1. SPECIFIC CATEGORY & SUBCATEGORY FILTER (Priority Execution)
         if (categorySegments.length > 0) {
-          const items = MASTER_FRONTEND_PRODUCTS.filter((p) => {
+          const items = catalog.filter((p) => {
             const productCategories = Array.isArray(p.category_slug)
               ? p.category_slug.map((s) => s.toLowerCase())
-              : [p.category_slug.toLowerCase()];
+              : [String(p.category_slug || "").toLowerCase()];
 
             return productCategories.some((slug) => {
               return (
                 slug === lastSegment ||
                 categorySegments.some((seg) => seg.toLowerCase() === slug) ||
-                pathString.includes(slug)
+                (slug.length > 0 && pathString.includes(slug))
               );
             });
           });
 
-          // If specific items matched, commit and exit immediately
           if (items.length > 0) {
             setProducts(items);
             return;
           }
         }
 
-        // 2. BROAD PILLAR FALLBACKS (Only runs if no specific subcategory matched)
         if (
           pathString.includes("haute-parfumerie") ||
           pathString.includes("pb-frag-view-all") ||
           pathString.includes("fragrance")
         ) {
-          setProducts(MASTER_FRONTEND_PRODUCTS.filter((p) => p.pillar === "fragrance"));
+          setProducts(catalog.filter((p) => p.pillar === "fragrance"));
           return;
         }
 
@@ -218,29 +299,47 @@ export default function CategoryShelfPage() {
           pathString.includes("clothing") ||
           pathString.includes("fashion")
         ) {
-          setProducts(MASTER_FRONTEND_PRODUCTS.filter((p) => p.pillar === "fashion"));
+          setProducts(catalog.filter((p) => p.pillar === "fashion"));
           return;
         }
 
-        // 3. ULTIMATE SAFETY BACKUP
-        setProducts(MASTER_FRONTEND_PRODUCTS);
+        setProducts(catalog);
       } catch (err) {
-        console.error("Local storefront compilation exception error details:", err);
-        setProducts([]);
+        console.error("Storefront compilation exception error details:", err);
+        if (isMounted) setProducts(MASTER_FRONTEND_PRODUCTS);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     }
 
-    if (categorySegments.length > 0) {
-      fetchLocalBoutiqueInventory();
-    } else {
-      setProducts(MASTER_FRONTEND_PRODUCTS);
-      setLoading(false);
-    }
+    fetchBoutiqueInventory();
+
+    return () => {
+      isMounted = false;
+    };
   }, [categorySegments, isHouseOfFizacJournal, pathString]);
 
-  // COMPLETE GLOBAL MULTI-CURRENCY CONVERSION MATRIX ENGINE
+  const getDisplayPricing = (item: ProductItem) => {
+    const activeVariants = (item.product_variants || []).filter(
+      (v) => v.is_available && v.stock_qty > 0 && v.price_ngn > 0
+    );
+
+    if (activeVariants.length > 0) {
+      const prices = activeVariants.map((v) => v.price_ngn);
+      const minPrice = Math.min(...prices);
+      const hasRange = Math.max(...prices) > minPrice;
+      const firstVariantImages = activeVariants[0]?.images;
+      const images =
+        Array.isArray(firstVariantImages) && firstVariantImages.length > 0
+          ? firstVariantImages
+          : item.images;
+
+      return { amount: minPrice, hasRange, images };
+    }
+
+    return { amount: item.base_price, hasRange: false, images: item.images };
+  };
+
   const getLocalizedPrice = (amountInNaira: number, localeKey: string) => {
     const market = GLOBAL_MARKET_MATRIX[localeKey] || GLOBAL_MARKET_MATRIX["int"];
     let languageFormattingCode = `en-${market.localeCode.toUpperCase()}`;
@@ -268,7 +367,7 @@ export default function CategoryShelfPage() {
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
       }).format(amountInNaira * conversionFactor);
-    } catch (e) {
+    } catch {
       return new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: targetCurrency,
@@ -351,7 +450,6 @@ export default function CategoryShelfPage() {
     <main className="w-full min-h-screen bg-white text-black font-sans pt-28 pb-32">
       <div className="max-w-[1600px] mx-auto px-6 md:px-12">
 
-        {/* EDITORIAL SHELF HEADLINE */}
         <div className="flex flex-col items-center text-center mb-16">
           <span className="text-[9px] tracking-[0.3em] text-neutral-400 font-bold uppercase mb-2">
             FIZAC SELECTION
@@ -372,11 +470,9 @@ export default function CategoryShelfPage() {
             </p>
           </div>
         ) : (
-
-          /* DYNAMIC MULTI-COLUMN RESPONSIVE COVERS DISPLAY GRID */
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
             {products.map((item) => {
-              const calculatedNairaAmount = item.base_price;
+              const { amount, hasRange, images } = getDisplayPricing(item);
 
               return (
                 <Link
@@ -386,13 +482,13 @@ export default function CategoryShelfPage() {
                 >
                   <div className="w-full aspect-[3/4] bg-neutral-50 overflow-hidden mb-4 border border-neutral-100/60 relative">
                     <img
-                      src={item.images?.[0] || "/images/img/placeholder.jpg"}
+                      src={images?.[0] || "/images/img/placeholder.jpg"}
                       alt={item.name}
                       className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                     />
-                    {item.images?.[1] && (
+                    {images?.[1] && (
                       <img
-                        src={item.images[1]}
+                        src={images[1]}
                         alt={`${item.name} alternate view`}
                         className="w-full h-full object-cover object-center absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100"
                       />
@@ -403,7 +499,7 @@ export default function CategoryShelfPage() {
                       {item.name}
                     </h3>
                     <span className="text-[12px] tracking-[0.1em] font-semibold text-neutral-900 font-mono">
-                      {getLocalizedPrice(calculatedNairaAmount, currentLocale)}
+                      {hasRange ? `From ${getLocalizedPrice(amount, currentLocale)}` : getLocalizedPrice(amount, currentLocale)}
                     </span>
                   </div>
                 </Link>

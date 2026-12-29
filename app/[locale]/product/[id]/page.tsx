@@ -2,20 +2,26 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import { usePaystackPayment } from "react-paystack";
 import { GLOBAL_MARKET_MATRIX } from "../../../../middleware";
+import { supabase } from "../../../../lib/supabase";
 
 // ====================================================================
-// 🗃️ HIGH-LUXURY ARCHIVE PORTFOLIO: FRONTEND SINGLE SOURCE OF TRUTH
+// 🗃️ HIGH-LUXURY ARCHIVE PORTFOLIO: FALLBACK FOR UNSEEDED ITEMS
 // ====================================================================
 const MASTER_FRONTEND_COLLECTION = [
   {
     id: "10000000-0000-0000-0000-000000000001",
     name: "COLONIA DELUXE",
     slug: "colonia-deluxe",
-    base_price: 72000, // Updated: 40% OFF from 120,000
-    images: ["/images/img/Colonia Deluxe.jpg", "/images/img/Colonia Deluxe 2.jpg"],
+    base_price: 18000,
+    images: [
+      "/images/img/fizac-colonia-deluxe-20ml-01.jpg",
+      "/images/img/fizac-colonia-deluxe-20ml-02.jpg",
+      "/images/img/fizac-colonia-deluxe-20ml-03.jpg",
+      "/images/img/fizac-colonia-deluxe-20ml-04.jpg",
+      "/images/img/fizac-colonia-deluxe-20ml-05.jpg"
+    ],
     product_description:
       "Designed for the modern connoisseur, COLONIA DELUXE by Fizac Fragrance redefines the classic, sun-drenched freshness of traditional colognes by infusing it with an unapologetic, contemporary depth. It captures the essence of refined luxury—opening with an explosive, invigorating brightness before settling into a rich, magnetic trail that commands attention. Crafted with high-performance projection in mind, this is not a scent that fades into the background, tailored for individuals who demand both timeless elegance and unforgettable presence.",
     product_details: [
@@ -28,13 +34,40 @@ const MASTER_FRONTEND_COLLECTION = [
       "Base Notes: Ambergris, Musk, Patchouli, Tonka Bean, Sandalwood, Leather, Vanilla",
       "Ingredients: Alcohol Denat, Parfum, Pogostemon Cablin Oil, Citrus Aurantium Bergamia Peel Oil, Citrus Limon Peel Oil, Benzyl Benzoate, Coumarin, Limonene, Vanillin, Linalyl Acetate, Linalool, Beta-Caryophyllene, Pinene, Pelargonium Graveolens Flower Oil, Citral, Citronellol, Terpineol, Rose Ketones, Eugenol, Geranyl Acetate, Geraniol, Terpinolene, Santalol, Camphor, Alpha-Terpinene, Rose Flower Oil/Extract, Benzyl Alcohol, Carvone, Farnesol"
     ],
-    variants: [{ id: "v1", variant_value: "100ml", price_modifier: 0 }]
+    variants: [
+      {
+        id: "v-20ml",
+        variant_value: "20ml",
+        price_ngn: 18000,
+        price_modifier: 0,
+        images: [
+          "/images/img/fizac-colonia-deluxe-20ml-01.jpg",
+          "/images/img/fizac-colonia-deluxe-20ml-02.jpg",
+          "/images/img/fizac-colonia-deluxe-20ml-03.jpg",
+          "/images/img/fizac-colonia-deluxe-20ml-04.jpg",
+          "/images/img/fizac-colonia-deluxe-20ml-05.jpg"
+        ]
+      },
+      {
+        id: "v-100ml",
+        variant_value: "100ml",
+        price_ngn: 85000,
+        price_modifier: 67000,
+        images: [
+          "/images/img/fizac-colonia-deluxe-100ml-01.jpg",
+          "/images/img/fizac-colonia-deluxe-100ml-02.jpg",
+          "/images/img/fizac-colonia-deluxe-100ml-03.jpg",
+          "/images/img/fizac-colonia-deluxe-100ml-04.jpg",
+          "/images/img/fizac-colonia-deluxe-100ml-05.jpg"
+        ]
+      }
+    ]
   },
   {
     id: "10000000-0000-0000-0000-000000000002",
     name: "ELIXIR OF GODS",
     slug: "elixir-of-gods",
-    base_price: 72000, // Updated: 40% OFF from 120,000
+    base_price: 72000,
     images: ["/images/img/perfume2.jpg", "/images/img/perfume4.jpg"],
     product_description:
       "Experience the Ultimate Blend of Power, Elegance, and Mystery. Elixir Of Gods is a masterful symphony of contrast. It bridges the gap between raw, rugged masculinity and refined, aristocratic luxury. Bold yet smooth. Rugged yet perfectly tailored. This fragrance is for the modern man who is confident, complex, and unforgettably distinct.",
@@ -48,7 +81,7 @@ const MASTER_FRONTEND_COLLECTION = [
       "Base Notes: Virginia Cedar, Vetiver, Ambroxan, Labdanum, Vanilla, Tonka Bean, Amber (Sensual, warm, slightly smoky, and long-lasting with a rich, resinous trail.)",
       "Ingredients: Alcohol Denat, Parfum, Citrus Aurantium Bergamia Peel Oil, Aqua, Tetramethyl Acetyloctahydronaphthalenes, Pogostemon Cablin Oil, Linalool, Limonene, Vanillin, Citrus Limon Peel Oil, Linalyl Acetate, Coumarin, Pinene, Eugenia Caryophyllus Oil, Eugenol, Hydroxycitronellal, Beta-Caryophyllene, Cinnamal, Rose Ketones, Eugenyl Acetate, Terpineol, Isoeugenyl Acetate, Geranyl Acetate, Citral, Geraniol, Citrus Aurantium Peel Oil, Anethole, Terpinolene, Menthol, Anise Alcohol, Benzaldehyde, Citronellol, Alpha-Terpinene, Camphor."
     ],
-    variants: [{ id: "v2", variant_value: "100ml", price_modifier: 0 }]
+    variants: [{ id: "v2", variant_value: "100ml", price_ngn: 72000, price_modifier: 0, images: [] as string[] }]
   },
   {
     id: "20000000-0000-0000-0000-000000000001",
@@ -75,13 +108,13 @@ const MASTER_FRONTEND_COLLECTION = [
       "Contrast Trim Accent: 100% Rich Cotton Velvet"
     ],
     variants: [
-      { id: "s-xs", variant_value: "XS — IT 44 / US 34", price_modifier: 0 },
-      { id: "s-s", variant_value: "S — IT 46 / US 36", price_modifier: 0 },
-      { id: "s-m", variant_value: "M — IT 48 / US 38", price_modifier: 0 },
-      { id: "s-l", variant_value: "L — IT 50 / US 40", price_modifier: 0 },
-      { id: "s-xl", variant_value: "XL — IT 52 / US 42", price_modifier: 0 },
-      { id: "s-xxl", variant_value: "XXL — IT 54 / US 44", price_modifier: 0 },
-      { id: "s-3xl", variant_value: "3XL — IT 56 / US 46", price_modifier: 0 }
+      { id: "s-xs", variant_value: "XS — IT 44 / US 34", price_ngn: 155000, price_modifier: 0, images: [] as string[] },
+      { id: "s-s", variant_value: "S — IT 46 / US 36", price_ngn: 155000, price_modifier: 0, images: [] as string[] },
+      { id: "s-m", variant_value: "M — IT 48 / US 38", price_ngn: 155000, price_modifier: 0, images: [] as string[] },
+      { id: "s-l", variant_value: "L — IT 50 / US 40", price_ngn: 155000, price_modifier: 0, images: [] as string[] },
+      { id: "s-xl", variant_value: "XL — IT 52 / US 42", price_ngn: 155000, price_modifier: 0, images: [] as string[] },
+      { id: "s-xxl", variant_value: "XXL — IT 54 / US 44", price_ngn: 155000, price_modifier: 0, images: [] as string[] },
+      { id: "s-3xl", variant_value: "3XL — IT 56 / US 46", price_ngn: 155000, price_modifier: 0, images: [] as string[] }
     ]
   },
   {
@@ -107,13 +140,13 @@ const MASTER_FRONTEND_COLLECTION = [
       "Outsole Foundation Matrix: 100% Durable TPU Rubber Compound"
     ],
     variants: [
-      { id: "f-40", variant_value: "EU 40 — UK 6 / US 7", price_modifier: 0 },
-      { id: "f-41", variant_value: "EU 41 — UK 7 / US 8", price_modifier: 0 },
-      { id: "f-42", variant_value: "EU 42 — UK 8 / US 9", price_modifier: 0 },
-      { id: "f-43", variant_value: "EU 43 — UK 9 / US 10", price_modifier: 0 },
-      { id: "f-44", variant_value: "EU 44 — UK 10 / US 11", price_modifier: 0 },
-      { id: "f-45", variant_value: "EU 45 — UK 11 / US 12", price_modifier: 0 },
-      { id: "f-46", variant_value: "EU 46 — UK 12 / US 13", price_modifier: 0 }
+      { id: "f-40", variant_value: "EU 40 — UK 6 / US 7", price_ngn: 95000, price_modifier: 0, images: [] as string[] },
+      { id: "f-41", variant_value: "EU 41 — UK 7 / US 8", price_ngn: 95000, price_modifier: 0, images: [] as string[] },
+      { id: "f-42", variant_value: "EU 42 — UK 8 / US 9", price_ngn: 95000, price_modifier: 0, images: [] as string[] },
+      { id: "f-43", variant_value: "EU 43 — UK 9 / US 10", price_ngn: 95000, price_modifier: 0, images: [] as string[] },
+      { id: "f-44", variant_value: "EU 44 — UK 10 / US 11", price_ngn: 95000, price_modifier: 0, images: [] as string[] },
+      { id: "f-45", variant_value: "EU 45 — UK 11 / US 12", price_ngn: 95000, price_modifier: 0, images: [] as string[] },
+      { id: "f-46", variant_value: "EU 46 — UK 12 / US 13", price_ngn: 95000, price_modifier: 0, images: [] as string[] }
     ]
   },
   {
@@ -138,7 +171,7 @@ const MASTER_FRONTEND_COLLECTION = [
       "Category: Travel / Weekender / Carry-On / Unisex Luxury Leather",
       "Care Instructions: Store in a dust bag when not in use. Clean gently with a soft cloth and condition periodically with leather balm"
     ],
-    variants: [{ id: "v-one-size", variant_value: "ONE SIZE", price_modifier: 0 }]
+    variants: [{ id: "v-one-size", variant_value: "ONE SIZE", price_ngn: 110000, price_modifier: 0, images: [] as string[] }]
   },
   {
     id: "30000000-0000-0000-0000-000000000003",
@@ -177,13 +210,13 @@ const MASTER_FRONTEND_COLLECTION = [
       ]
     },
     variants: [
-      { id: "clog-39", variant_value: "EU 39 — UK 5.5 / US 6.5", price_modifier: 0 },
-      { id: "clog-40", variant_value: "EU 40 — UK 6 / US 7", price_modifier: 0 },
-      { id: "clog-41", variant_value: "EU 41 — UK 7 / US 8", price_modifier: 0 },
-      { id: "clog-42", variant_value: "EU 42 — UK 8 / US 9", price_modifier: 0 },
-      { id: "clog-43", variant_value: "EU 43 — UK 9 / US 10", price_modifier: 0 },
-      { id: "clog-44", variant_value: "EU 44 — UK 10 / US 11", price_modifier: 0 },
-      { id: "clog-45", variant_value: "EU 45 — UK 11 / US 12", price_modifier: 0 }
+      { id: "clog-39", variant_value: "EU 39 — UK 5.5 / US 6.5", price_ngn: 87000, price_modifier: 0, images: [] as string[] },
+      { id: "clog-40", variant_value: "EU 40 — UK 6 / US 7", price_ngn: 87000, price_modifier: 0, images: [] as string[] },
+      { id: "clog-41", variant_value: "EU 41 — UK 7 / US 8", price_ngn: 87000, price_modifier: 0, images: [] as string[] },
+      { id: "clog-42", variant_value: "EU 42 — UK 8 / US 9", price_ngn: 87000, price_modifier: 0, images: [] as string[] },
+      { id: "clog-43", variant_value: "EU 43 — UK 9 / US 10", price_ngn: 87000, price_modifier: 0, images: [] as string[] },
+      { id: "clog-44", variant_value: "EU 44 — UK 10 / US 11", price_ngn: 87000, price_modifier: 0, images: [] as string[] },
+      { id: "clog-45", variant_value: "EU 45 — UK 11 / US 12", price_ngn: 87000, price_modifier: 0, images: [] as string[] }
     ]
   },
   {
@@ -218,13 +251,13 @@ const MASTER_FRONTEND_COLLECTION = [
       "Care Instructions: Dry clean only to preserve threadwork structure and crisp fabric finish."
     ],
     variants: [
-      { id: "agb-xs", variant_value: "XS — Chest 44–46\" / Agbada L 48–50\"", price_modifier: 0 },
-      { id: "agb-s", variant_value: "S — Chest 46–48\" / Agbada L 50–52\"", price_modifier: 0 },
-      { id: "agb-m", variant_value: "M — Chest 48–50\" / Agbada L 52–54\"", price_modifier: 0 },
-      { id: "agb-l", variant_value: "L — Chest 50–52\" / Agbada L 54–56\"", price_modifier: 0 },
-      { id: "agb-xl", variant_value: "XL — Chest 52–55\" / Agbada L 56–58\"", price_modifier: 0 },
-      { id: "agb-xxl", variant_value: "XXL — Chest 55–58\" / Agbada L 58–60\"", price_modifier: 0 },
-      { id: "agb-3xl", variant_value: "3XL — Chest 58–62\" / Agbada L 60–62\"", price_modifier: 0 }
+      { id: "agb-xs", variant_value: "XS — Chest 44–46\" / Agbada L 48–50\"", price_ngn: 185000, price_modifier: 0, images: [] as string[] },
+      { id: "agb-s", variant_value: "S — Chest 46–48\" / Agbada L 50–52\"", price_ngn: 185000, price_modifier: 0, images: [] as string[] },
+      { id: "agb-m", variant_value: "M — Chest 48–50\" / Agbada L 52–54\"", price_ngn: 185000, price_modifier: 0, images: [] as string[] },
+      { id: "agb-l", variant_value: "L — Chest 50–52\" / Agbada L 54–56\"", price_ngn: 185000, price_modifier: 0, images: [] as string[] },
+      { id: "agb-xl", variant_value: "XL — Chest 52–55\" / Agbada L 56–58\"", price_ngn: 185000, price_modifier: 0, images: [] as string[] },
+      { id: "agb-xxl", variant_value: "XXL — Chest 55–58\" / Agbada L 58–60\"", price_ngn: 185000, price_modifier: 0, images: [] as string[] },
+      { id: "agb-3xl", variant_value: "3XL — Chest 58–62\" / Agbada L 60–62\"", price_ngn: 185000, price_modifier: 0, images: [] as string[] }
     ]
   }
 ];
@@ -232,6 +265,7 @@ const MASTER_FRONTEND_COLLECTION = [
 interface ProductData {
   id: string;
   name: string;
+  slug?: string;
   product_description: string;
   product_details: string[];
   images: string[];
@@ -240,9 +274,17 @@ interface ProductData {
 
 interface VariantData {
   id: string;
+  sku?: string | null;
   variant_value: string;
+  price_ngn?: number;
   price_modifier: number;
+  stock_qty?: number;
+  is_available?: boolean;
+  images?: string[];
+  sort_order?: number;
 }
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -259,51 +301,146 @@ export default function ProductDetailPage() {
   const [isBagModalOpen, setIsBagModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    async function loadLocalProductData() {
+    let isMounted = true;
+
+    async function loadProductData() {
       try {
         setLoading(true);
-        const matchedItem = MASTER_FRONTEND_COLLECTION.find(
+        setActiveImageIndex(0);
+
+        const matchedFallback = MASTER_FRONTEND_COLLECTION.find(
           (item) => item.id === productId || item.slug === productId
         );
 
-        if (matchedItem) {
-          // Normalizing schema variations across items
-          const descriptionText =
-            matchedItem.product_description || (matchedItem as any).description || "";
-          
-          let detailsArray: string[] = [];
-          if (Array.isArray(matchedItem.product_details)) {
-            detailsArray = matchedItem.product_details;
-          } else if ((matchedItem as any).details) {
-            const rawDetails = (matchedItem as any).details;
-            detailsArray = [
+        let fallbackDescription = "";
+        let fallbackDetails: string[] = [];
+        let fallbackVariants: VariantData[] = [];
+
+        if (matchedFallback) {
+          fallbackDescription =
+            matchedFallback.product_description || (matchedFallback as any).description || "";
+          if (Array.isArray(matchedFallback.product_details)) {
+            fallbackDetails = matchedFallback.product_details;
+          } else if ((matchedFallback as any).details) {
+            const rawDetails = (matchedFallback as any).details;
+            fallbackDetails = [
               ...(rawDetails.design_and_build || []),
               ...(rawDetails.fit_and_care || [])
             ];
           }
+          fallbackVariants = matchedFallback.variants || [];
+        }
+
+        let dbQuery = supabase
+          .from("products")
+          .select(
+            `
+            id,
+            name,
+            slug,
+            base_price,
+            images,
+            product_description,
+            product_details,
+            product_variants (
+              id,
+              sku,
+              size_label,
+              price_ngn,
+              stock_qty,
+              is_available,
+              images,
+              sort_order
+            )
+          `
+          )
+          .eq("is_active", true);
+
+        if (UUID_REGEX.test(productId)) {
+          dbQuery = dbQuery.eq("id", productId);
+        } else {
+          dbQuery = dbQuery.eq("slug", productId);
+        }
+
+        const { data: dbRow, error } = await dbQuery.maybeSingle();
+
+        if (!isMounted) return;
+
+        if (!error && dbRow) {
+          const rawVariants = Array.isArray(dbRow.product_variants)
+            ? [...dbRow.product_variants].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+            : [];
+
+          const activeVariants = rawVariants.filter(
+            (v) => v.is_available !== false && (v.stock_qty ?? 1) > 0
+          );
+
+          const normalizedVariants: VariantData[] = activeVariants.map((v) => ({
+            id: v.id,
+            sku: v.sku ?? null,
+            variant_value: v.size_label || "ONE SIZE",
+            price_ngn: Number(v.price_ngn || dbRow.base_price || 0),
+            price_modifier: 0,
+            stock_qty: v.stock_qty,
+            is_available: v.is_available,
+            images: Array.isArray(v.images) ? v.images : [],
+            sort_order: v.sort_order ?? 0
+          }));
+
+          const resolvedDescription =
+            dbRow.product_description || fallbackDescription || "";
+          const resolvedDetails =
+            Array.isArray(dbRow.product_details) && dbRow.product_details.length > 0
+              ? dbRow.product_details
+              : fallbackDetails;
+          const resolvedImages =
+            Array.isArray(dbRow.images) && dbRow.images.length > 0
+              ? dbRow.images
+              : matchedFallback?.images || [];
+
+          const resolvedVariants =
+            normalizedVariants.length > 0 ? normalizedVariants : fallbackVariants;
 
           setProduct({
-            id: matchedItem.id,
-            name: matchedItem.name,
-            product_description: descriptionText,
-            product_details: detailsArray,
-            images: matchedItem.images || [],
-            base_price: matchedItem.base_price
+            id: dbRow.id,
+            name: dbRow.name,
+            slug: dbRow.slug,
+            product_description: resolvedDescription,
+            product_details: resolvedDetails,
+            images: resolvedImages,
+            base_price: Number(dbRow.base_price || 0)
           });
 
-          setVariants(matchedItem.variants || []);
-          if (matchedItem.variants && matchedItem.variants.length > 0) {
-            setSelectedVariant(matchedItem.variants[0]);
-          }
+          setVariants(resolvedVariants);
+          setSelectedVariant(resolvedVariants[0] || null);
+          return;
+        }
+
+        if (matchedFallback) {
+          setProduct({
+            id: matchedFallback.id,
+            name: matchedFallback.name,
+            slug: matchedFallback.slug,
+            product_description: fallbackDescription,
+            product_details: fallbackDetails,
+            images: matchedFallback.images || [],
+            base_price: matchedFallback.base_price
+          });
+          setVariants(fallbackVariants);
+          setSelectedVariant(fallbackVariants[0] || null);
         }
       } catch (err) {
-        console.error("Local data lookup pipeline exception:", err);
+        console.error("Product lookup pipeline exception:", err);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     }
 
-    if (productId) loadLocalProductData();
+    if (productId) loadProductData();
+
+    return () => {
+      isMounted = false;
+    };
   }, [productId]);
 
   const getLocalizedPrice = (amountInNaira: number, localeKey: string) => {
@@ -335,7 +472,7 @@ export default function ProductDetailPage() {
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
       }).format(amountInNaira * conversionFactor);
-    } catch (e) {
+    } catch {
       return new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: targetCurrency,
@@ -355,9 +492,18 @@ export default function ProductDetailPage() {
 
   if (!product) return null;
 
-  const basePriceInNaira = product.base_price;
-  const modifierInNaira = selectedVariant?.price_modifier || 0;
-  const totalNairaAmount = basePriceInNaira + modifierInNaira;
+  const totalNairaAmount =
+    selectedVariant?.price_ngn && selectedVariant.price_ngn > 0
+      ? selectedVariant.price_ngn
+      : product.base_price + (selectedVariant?.price_modifier || 0);
+
+  const galleryImages =
+    selectedVariant?.images && selectedVariant.images.length > 0
+      ? selectedVariant.images
+      : product.images || [];
+
+  const safeImageIndex = activeImageIndex < galleryImages.length ? activeImageIndex : 0;
+  const activeImageUrl = galleryImages[safeImageIndex] || "/images/img/placeholder.jpg";
 
   const currentMarketConfig = GLOBAL_MARKET_MATRIX[currentLocale] || GLOBAL_MARKET_MATRIX["int"];
   const finalBillingCurrency = "NGN";
@@ -401,10 +547,12 @@ export default function ProductDetailPage() {
   const handleAddToBag = () => {
     const newCartItem = {
       id: product.id,
+      variant_id: selectedVariant?.id || null,
+      sku: selectedVariant?.sku || null,
       name: product.name,
-      image: product.images?.[0] || "/placeholder.jpg",
+      image: activeImageUrl,
       selected_variant_value: selectedVariant?.variant_value || "ONE SIZE",
-      base_price: product.base_price * 0.00073,
+      base_price: totalNairaAmount,
       quantity: 1
     };
 
@@ -413,7 +561,9 @@ export default function ProductDetailPage() {
       let cartArray = existingCart ? JSON.parse(existingCart) : [];
 
       const existingItemIndex = cartArray.findIndex(
-        (item: any) => item.id === newCartItem.id && item.selected_variant_value === newCartItem.selected_variant_value
+        (item: any) =>
+          item.id === newCartItem.id &&
+          item.selected_variant_value === newCartItem.selected_variant_value
       );
 
       if (existingItemIndex > -1) {
@@ -425,36 +575,37 @@ export default function ProductDetailPage() {
       localStorage.setItem("fizac_luxury_bag", JSON.stringify(cartArray));
       window.dispatchEvent(new Event("storage"));
       setIsBagModalOpen(true);
-
     } catch (e) {
       console.error("Failed to commit item to bag allocation matrix:", e);
     }
   };
 
   return (
-    <main 
-      style={{ fontFamily: "Helvetica, Arial, sans-serif" }} 
+    <main
+      style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
       className="w-full min-h-screen bg-white text-black pt-24 pb-32 relative z-30 select-none"
     >
       <div className="max-w-[1600px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-        
+
         {/* MEDIA GALLERY SECTION */}
         <div className="lg:col-span-7 flex flex-col md:flex-row-reverse gap-4 items-start lg:sticky lg:top-24">
           <div className="w-full aspect-[3/4] bg-neutral-50 overflow-hidden relative border border-neutral-100">
             <img
-              src={product.images?.[activeImageIndex] || "/images/img/placeholder.jpg"}
+              src={activeImageUrl}
               alt={product.name}
               className="w-full h-full object-cover object-center"
             />
           </div>
-          
-          {product.images?.length > 1 && (
+
+          {galleryImages.length > 1 && (
             <div className="flex flex-row md:flex-col gap-3 w-full md:w-[90px] overflow-x-auto md:overflow-x-visible pb-2 scrollbar-none">
-              {product.images.map((imgUrl, idx) => (
+              {galleryImages.map((imgUrl, idx) => (
                 <button
                   key={idx}
                   onClick={() => setActiveImageIndex(idx)}
-                  className={`w-20 md:w-full aspect-[3/4] overflow-hidden border cursor-pointer ${activeImageIndex === idx ? "border-black" : "border-neutral-200 opacity-60"}`}
+                  className={`w-20 md:w-full aspect-[3/4] overflow-hidden border cursor-pointer ${
+                    safeImageIndex === idx ? "border-black" : "border-neutral-200 opacity-60"
+                  }`}
                 >
                   <img src={imgUrl} alt="View" className="w-full h-full object-cover object-center" />
                 </button>
@@ -465,10 +616,10 @@ export default function ProductDetailPage() {
 
         {/* DETAILS INFORMATION PANEL */}
         <div className="lg:col-span-5 flex flex-col space-y-8 pt-2">
-          
+
           <div className="space-y-3">
-            <h1 
-              style={{ fontFamily: "'Granjon', 'Garamond', serif" }} 
+            <h1
+              style={{ fontFamily: "'Granjon', 'Garamond', serif" }}
               className="text-[22px] sm:text-[26px] tracking-[0.15em] font-normal uppercase text-neutral-950 leading-tight"
             >
               {product.name}
@@ -489,9 +640,14 @@ export default function ProductDetailPage() {
                 {variants.map((v) => (
                   <button
                     key={v.id}
-                    onClick={() => setSelectedVariant(v)}
+                    onClick={() => {
+                      setSelectedVariant(v);
+                      setActiveImageIndex(0);
+                    }}
                     className={`text-[10px] tracking-[0.05em] py-3.5 px-2 border text-center font-normal transition-all cursor-pointer uppercase ${
-                      selectedVariant?.id === v.id ? "bg-neutral-950 text-white border-neutral-950 font-medium" : "bg-white text-neutral-800 border-neutral-200 hover:border-black"
+                      selectedVariant?.id === v.id
+                        ? "bg-neutral-950 text-white border-neutral-950 font-medium"
+                        : "bg-white text-neutral-800 border-neutral-200 hover:border-black"
                     }`}
                   >
                     {v.variant_value}
@@ -502,8 +658,8 @@ export default function ProductDetailPage() {
           )}
 
           <div className="pt-4">
-            <button 
-              onClick={handleAddToBag} 
+            <button
+              onClick={handleAddToBag}
               className="w-full bg-neutral-950 text-white hover:bg-neutral-800 text-[11px] tracking-[0.3em] py-4 uppercase font-medium shadow-xl transition-colors cursor-pointer"
             >
               Add to Shopping Bag
@@ -511,14 +667,14 @@ export default function ProductDetailPage() {
           </div>
 
           {product.product_details && product.product_details.length > 0 && (
-              <div className="border-t border-b border-neutral-100 py-6 space-y-3">
-                  <span className="text-[10px] tracking-[0.2em] font-medium text-neutral-400 uppercase block">Product Specifications & Care</span>
-                  <ul className="space-y-3 text-[12px] tracking-[0.06em] font-light text-neutral-600 pl-4 list-disc uppercase">
-                      {product.product_details.map((detail, index) => (
-                          <li key={index} className="leading-relaxed">{detail}</li>
-                      ))}
-                  </ul>
-              </div>
+            <div className="border-t border-b border-neutral-100 py-6 space-y-3">
+              <span className="text-[10px] tracking-[0.2em] font-medium text-neutral-400 uppercase block">Product Specifications & Care</span>
+              <ul className="space-y-3 text-[12px] tracking-[0.06em] font-light text-neutral-600 pl-4 list-disc uppercase">
+                {product.product_details.map((detail, index) => (
+                  <li key={index} className="leading-relaxed">{detail}</li>
+                ))}
+              </ul>
+            </div>
           )}
 
         </div>
@@ -530,7 +686,7 @@ export default function ProductDetailPage() {
       <div className={`fixed inset-0 z-50 transition-opacity duration-500 ease-in-out ${isBagModalOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
         <div className="absolute inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setIsBagModalOpen(false)} />
         <div className={`absolute top-0 right-0 bottom-0 w-full max-w-[460px] bg-white text-black p-6 flex flex-col justify-between transition-transform duration-500 ease-in-out transform ${isBagModalOpen ? "translate-x-0" : "translate-x-full"}`}>
-          
+
           <div className="space-y-6">
             <div className="flex justify-between items-baseline border-b border-neutral-100 pb-4">
               <h2 className="text-[11px] tracking-[0.25em] font-medium text-neutral-400 uppercase">Added To Shopping Bag</h2>
@@ -539,7 +695,7 @@ export default function ProductDetailPage() {
 
             <div className="flex gap-5 bg-neutral-50/60 p-4 border border-neutral-100/60 items-center">
               <div className="w-[85px] aspect-[3/4] bg-white border border-neutral-200 overflow-hidden flex-shrink-0">
-                <img src={product.images?.[0] || "/placeholder.jpg"} alt={product.name} className="w-full h-full object-cover" />
+                <img src={activeImageUrl} alt={product.name} className="w-full h-full object-cover" />
               </div>
               <div className="flex-1 flex flex-col space-y-1 text-[12px] tracking-wide uppercase">
                 <h3 className="font-medium text-neutral-900">{product.name}</h3>
@@ -551,13 +707,13 @@ export default function ProductDetailPage() {
           </div>
 
           <div className="space-y-3 pt-6 border-t border-neutral-100">
-            <button 
+            <button
               onClick={handleCheckoutAction}
               className="w-full bg-neutral-950 text-white hover:bg-neutral-800 text-[11px] tracking-[0.3em] py-4 uppercase font-medium shadow-xl cursor-pointer"
             >
               Secure Checkout
             </button>
-            <button 
+            <button
               onClick={() => { setIsBagModalOpen(false); router.push(`/${currentLocale}/bag`); }}
               className="w-full bg-neutral-50 border border-neutral-200 text-neutral-600 hover:text-black text-[11px] tracking-[0.25em] py-3.5 uppercase font-normal cursor-pointer"
             >
