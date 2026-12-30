@@ -16,8 +16,8 @@ export default function PerfumeGrid({ currentLocale = "ng" }: PerfumeGridProps) 
   const perfumeItems = [
     { id: "p1", name: "Colonia Deluxe (20ml)", category: "FRAGRANCE & BEAUTY", priceAmount: 18000, image: "/images/img/fizac-colonia-deluxe-20ml-01.jpg", slug: "colonia-deluxe" },
 { id: "p2", name: "Colonia Deluxe (100ml)", category: "FRAGRANCE & BEAUTY", priceAmount: 85000, image: "/images/img/fizac-colonia-deluxe-100ml-01.jpg", slug: "colonia-deluxe" },
-    { id: "p3", name: "Elixir of Gods", category: "FRAGRANCE & BEAUTY", priceAmount: 72000, image: "/images/img/IMG_9022.JPG", slug: "elixir-of-gods" },
-    { id: "p4", name: "Elixir of Gods", category: "FRAGRANCE & BEAUTY", priceAmount: 72000, image: "/images/img/IMG_9022.JPG", slug: "elixir-of-gods" },
+    { id: "p3", name: "Elixir of Gods", category: "FRAGRANCE & BEAUTY", priceAmount: 18000, image: "/images/img/fizac-elixir-of-gods-20ml-01.jpg", slug: "elixir-of-gods" },
+    { id: "p4", name: "Elixir of Gods", category: "FRAGRANCE & BEAUTY", priceAmount: 85000, image: "/images/img/fizac-elixir-of-gods-100ml-01.jpg", slug: "elixir-of-gods" },
   ];
 
   // Complete Global Multi-Currency Formatting Engine for FIZAC GLOBAL
