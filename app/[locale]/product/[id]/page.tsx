@@ -67,8 +67,19 @@ const MASTER_FRONTEND_COLLECTION = [
     id: "10000000-0000-0000-0000-000000000002",
     name: "ELIXIR OF GODS",
     slug: "elixir-of-gods",
-    base_price: 72000,
-    images: ["/images/img/perfume2.jpg", "/images/img/perfume4.jpg"],
+    base_price: 18000,
+    images: [
+      "/images/img/fizac-elixir-of-gods-20ml-01.jpg",
+      "/images/img/fizac-elixir-of-gods-20ml-02.jpg",
+      "/images/img/fizac-elixir-of-gods-20ml-03.jpg",
+      "/images/img/fizac-elixir-of-gods-20ml-04.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-01.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-02.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-03.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-04.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-05.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-06.jpg"
+    ],
     product_description:
       "Experience the Ultimate Blend of Power, Elegance, and Mystery. Elixir Of Gods is a masterful symphony of contrast. It bridges the gap between raw, rugged masculinity and refined, aristocratic luxury. Bold yet smooth. Rugged yet perfectly tailored. This fragrance is for the modern man who is confident, complex, and unforgettably distinct.",
     product_details: [
@@ -81,7 +92,34 @@ const MASTER_FRONTEND_COLLECTION = [
       "Base Notes: Virginia Cedar, Vetiver, Ambroxan, Labdanum, Vanilla, Tonka Bean, Amber (Sensual, warm, slightly smoky, and long-lasting with a rich, resinous trail.)",
       "Ingredients: Alcohol Denat, Parfum, Citrus Aurantium Bergamia Peel Oil, Aqua, Tetramethyl Acetyloctahydronaphthalenes, Pogostemon Cablin Oil, Linalool, Limonene, Vanillin, Citrus Limon Peel Oil, Linalyl Acetate, Coumarin, Pinene, Eugenia Caryophyllus Oil, Eugenol, Hydroxycitronellal, Beta-Caryophyllene, Cinnamal, Rose Ketones, Eugenyl Acetate, Terpineol, Isoeugenyl Acetate, Geranyl Acetate, Citral, Geraniol, Citrus Aurantium Peel Oil, Anethole, Terpinolene, Menthol, Anise Alcohol, Benzaldehyde, Citronellol, Alpha-Terpinene, Camphor."
     ],
-    variants: [{ id: "v2", variant_value: "100ml", price_ngn: 72000, price_modifier: 0, images: [] as string[] }]
+    variants: [
+      {
+        id: "v-elixir-20ml",
+        variant_value: "20ml",
+        price_ngn: 18000,
+        price_modifier: 0,
+        images: [
+          "/images/img/fizac-elixir-of-gods-20ml-01.jpg",
+          "/images/img/fizac-elixir-of-gods-20ml-02.jpg",
+          "/images/img/fizac-elixir-of-gods-20ml-03.jpg",
+          "/images/img/fizac-elixir-of-gods-20ml-04.jpg"
+        ]
+      },
+      {
+        id: "v-elixir-100ml",
+        variant_value: "100ml",
+        price_ngn: 85000,
+        price_modifier: 67000,
+        images: [
+          "/images/img/fizac-elixir-of-gods-100ml-01.jpg",
+          "/images/img/fizac-elixir-of-gods-100ml-02.jpg",
+          "/images/img/fizac-elixir-of-gods-100ml-03.jpg",
+          "/images/img/fizac-elixir-of-gods-100ml-04.jpg",
+          "/images/img/fizac-elixir-of-gods-100ml-05.jpg",
+          "/images/img/fizac-elixir-of-gods-100ml-06.jpg"
+        ]
+      }
+    ]
   },
   {
     id: "20000000-0000-0000-0000-000000000001",
@@ -285,6 +323,8 @@ interface VariantData {
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CUSTOMER_EMAIL_STORAGE_KEY = "fizac_customer_email";
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -299,6 +339,37 @@ export default function ProductDetailPage() {
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [selectedVariant, setSelectedVariant] = useState<VariantData | null>(null);
   const [isBagModalOpen, setIsBagModalOpen] = useState<boolean>(false);
+
+  // Real customer checkout email state (synced with Supabase Auth if signed in, else localStorage)
+  const [customerEmail, setCustomerEmail] = useState<string>("");
+  const [emailError, setEmailError] = useState<string>("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function hydrateCustomerEmail() {
+      try {
+        const { data } = await supabase.auth.getUser();
+        if (active && data?.user?.email) {
+          setCustomerEmail(data.user.email);
+          localStorage.setItem(CUSTOMER_EMAIL_STORAGE_KEY, data.user.email);
+          return;
+        }
+      } catch {
+        // Fallback to saved email in localStorage
+      }
+
+      if (active && typeof window !== "undefined") {
+        const savedEmail = localStorage.getItem(CUSTOMER_EMAIL_STORAGE_KEY) || "";
+        if (savedEmail) setCustomerEmail(savedEmail);
+      }
+    }
+
+    hydrateCustomerEmail();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -372,31 +443,30 @@ export default function ProductDetailPage() {
             : [];
 
           const activeVariants = rawVariants.filter(
-            (v) => v.is_available !== false && (v.stock_qty ?? 1) > 0
+            (v) => v.is_available !== false && (v.stock_qty ?? 0) > 0
           );
+
+          const dbProductImages = Array.isArray(dbRow.images) ? dbRow.images : [];
 
           const normalizedVariants: VariantData[] = activeVariants.map((v) => ({
             id: v.id,
             sku: v.sku ?? null,
             variant_value: v.size_label || "ONE SIZE",
-            price_ngn: Number(v.price_ngn || dbRow.base_price || 0),
+            price_ngn: Number(v.price_ngn ?? dbRow.base_price ?? 0),
             price_modifier: 0,
             stock_qty: v.stock_qty,
             is_available: v.is_available,
-            images: Array.isArray(v.images) ? v.images : [],
+            images: Array.isArray(v.images) && v.images.length > 0 ? v.images : dbProductImages,
             sort_order: v.sort_order ?? 0
           }));
 
-          const resolvedDescription =
-            dbRow.product_description || fallbackDescription || "";
+          const resolvedDescription = dbRow.product_description || fallbackDescription || "";
           const resolvedDetails =
             Array.isArray(dbRow.product_details) && dbRow.product_details.length > 0
               ? dbRow.product_details
               : fallbackDetails;
           const resolvedImages =
-            Array.isArray(dbRow.images) && dbRow.images.length > 0
-              ? dbRow.images
-              : matchedFallback?.images || [];
+            dbProductImages.length > 0 ? dbProductImages : matchedFallback?.images || [];
 
           const resolvedVariants =
             normalizedVariants.length > 0 ? normalizedVariants : fallbackVariants;
@@ -507,18 +577,21 @@ export default function ProductDetailPage() {
 
   const currentMarketConfig = GLOBAL_MARKET_MATRIX[currentLocale] || GLOBAL_MARKET_MATRIX["int"];
   const finalBillingCurrency = "NGN";
+  const normalizedEmail = customerEmail.trim().toLowerCase();
+  const isValidEmail = EMAIL_REGEX.test(normalizedEmail);
 
   // ====================================================================
   // 💳 INTERACTIVE LIVE PAYSTACK CORE GATEWAY CONFIGURATION
   // ====================================================================
   const paystackConfig = {
     publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "",
-    email: "client-checkout@fizac.com",
+    email: isValidEmail ? normalizedEmail : "guest@fizacglobal.com",
     amount: Math.round(totalNairaAmount * 100),
     currency: finalBillingCurrency,
     reference: `FZ-${Date.now()}`,
     metadata: {
       custom_fields: [
+        { display_name: "Customer Email", variable_name: "customer_email", value: normalizedEmail },
         { display_name: "Product Name", variable_name: "product_name", value: product.name },
         { display_name: "Selected Size", variable_name: "selected_size", value: selectedVariant?.variant_value || "ONE SIZE" },
         { display_name: "Original Browsing Currency", variable_name: "display_currency", value: currentMarketConfig.currency }
@@ -529,6 +602,16 @@ export default function ProductDetailPage() {
   const initializePaystackPayment = usePaystackPayment(paystackConfig);
 
   const handleCheckoutAction = () => {
+    if (!isValidEmail) {
+      setEmailError("Please enter a valid email address for your receipt.");
+      return;
+    }
+
+    setEmailError("");
+    if (typeof window !== "undefined") {
+      localStorage.setItem(CUSTOMER_EMAIL_STORAGE_KEY, normalizedEmail);
+    }
+
     setIsBagModalOpen(false);
     initializePaystackPayment({
       onSuccess: (reference: any) => {
@@ -703,6 +786,26 @@ export default function ProductDetailPage() {
                 <p className="text-[10px] text-neutral-400">Quantity: <span className="font-medium text-neutral-700">1</span></p>
                 <p className="font-semibold text-neutral-950 pt-2 font-mono">{getLocalizedPrice(totalNairaAmount, currentLocale)}</p>
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="checkout-email" className="text-[10px] tracking-[0.2em] font-medium text-neutral-500 uppercase block">
+                Receipt & Order Email
+              </label>
+              <input
+                id="checkout-email"
+                type="email"
+                value={customerEmail}
+                onChange={(e) => {
+                  setCustomerEmail(e.target.value);
+                  if (emailError) setEmailError("");
+                }}
+                placeholder="you@example.com"
+                className="w-full border border-neutral-300 px-3.5 py-3 text-[12px] text-neutral-900 focus:outline-none focus:border-black"
+              />
+              {emailError && (
+                <p className="text-[11px] text-red-600">{emailError}</p>
+              )}
             </div>
           </div>
 

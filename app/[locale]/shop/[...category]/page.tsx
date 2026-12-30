@@ -26,8 +26,19 @@ const MASTER_FRONTEND_PRODUCTS: ProductItem[] = [
     id: "10000000-0000-0000-0000-000000000002",
     name: "ELIXIR OF GODS",
     slug: "elixir-of-gods",
-    base_price: 72000,
-    images: ["/images/img/perfume2.jpg", "/images/img/perfume4.jpg"],
+    base_price: 18000,
+    images: [
+      "/images/img/fizac-elixir-of-gods-20ml-01.jpg",
+      "/images/img/fizac-elixir-of-gods-20ml-02.jpg",
+      "/images/img/fizac-elixir-of-gods-20ml-03.jpg",
+      "/images/img/fizac-elixir-of-gods-20ml-04.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-01.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-02.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-03.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-04.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-05.jpg",
+      "/images/img/fizac-elixir-of-gods-100ml-06.jpg"
+    ],
     pillar: "fragrance",
     category_slug: "pb-frag-mens"
   },
