@@ -560,7 +560,21 @@ export default function ProductDetailPage() {
     );
   }
 
-  if (!product) return null;
+  if (!product) {
+    return (
+      <main className="w-full min-h-screen bg-white text-black flex flex-col items-center justify-center px-6 text-center space-y-4">
+        <p className="text-[12px] tracking-[0.2em] uppercase text-neutral-500">
+          This piece could not be found in the archive.
+        </p>
+        <button
+          onClick={() => router.push(`/${currentLocale}/shop/fragrance`)}
+          className="px-6 py-3 bg-neutral-950 text-white text-[11px] tracking-[0.25em] uppercase cursor-pointer"
+        >
+          Return to Fragrance
+        </button>
+      </main>
+    );
+  }
 
   const totalNairaAmount =
     selectedVariant?.price_ngn && selectedVariant.price_ngn > 0

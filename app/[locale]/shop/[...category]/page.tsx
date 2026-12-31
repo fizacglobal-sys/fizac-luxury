@@ -328,7 +328,7 @@ export default function CategoryShelfPage() {
     return () => {
       isMounted = false;
     };
-  }, [categorySegments, isHouseOfFizacJournal, pathString]);
+  }, [isHouseOfFizacJournal, pathString]);
 
   const getDisplayPricing = (item: ProductItem) => {
     const activeVariants = (item.product_variants || []).filter(
