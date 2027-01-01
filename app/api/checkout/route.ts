@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '../../../lib/supabase';
 
+export const dynamic = 'force-dynamic';
+
 // Explicit whitelist of authorized billing currencies to eliminate injection vectors
 const AUTHORIZED_CURRENCIES = ['USD', 'EUR', 'GBP', 'NGN', 'CAD', 'AED', 'ZAR'];
 
@@ -79,4 +81,3 @@ export async function POST(request: Request) {
         );
     }
 }
-
