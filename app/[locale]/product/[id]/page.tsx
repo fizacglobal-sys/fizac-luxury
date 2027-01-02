@@ -443,7 +443,7 @@ export default function ProductDetailPage() {
             : [];
 
           const activeVariants = rawVariants.filter(
-            (v) => v.is_available !== false && (v.stock_qty ?? 0) > 0
+            (v) => v.is_available !== false
           );
 
           const dbProductImages = Array.isArray(dbRow.images) ? dbRow.images : [];

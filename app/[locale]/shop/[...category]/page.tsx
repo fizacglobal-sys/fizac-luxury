@@ -314,10 +314,15 @@ export default function CategoryShelfPage() {
           return;
         }
 
-        setProducts(catalog);
+        if (pathString === "all" || pathString === "collections" || pathString === "view-all") {
+          setProducts(catalog);
+          return;
+        }
+
+        setProducts([]);
       } catch (err) {
         console.error("Storefront compilation exception error details:", err);
-        if (isMounted) setProducts(MASTER_FRONTEND_PRODUCTS);
+        if (isMounted) setProducts([]);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -332,7 +337,7 @@ export default function CategoryShelfPage() {
 
   const getDisplayPricing = (item: ProductItem) => {
     const activeVariants = (item.product_variants || []).filter(
-      (v) => v.is_available && v.stock_qty > 0 && v.price_ngn > 0
+      (v) => v.is_available !== false && v.price_ngn > 0
     );
 
     if (activeVariants.length > 0) {
